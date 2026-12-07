@@ -91,7 +91,7 @@ try {
       await page.goBack();
       await page.waitForSelector('#screen-home.active');
     }
-    await page.locator('#screen-home [data-screen="settings"]').click();
+    await page.locator('#tab-settings').click();
     await page.waitForSelector('#screen-settings.active .seg-btn');
   }
   async function backToSession() {
@@ -122,18 +122,18 @@ try {
   assert.match(await page.locator('.explain').textContent(), /No son asesoramiento/);
 
   // 3. Tema: oscuro por defecto, claro forzado, y 'auto' sigue al sistema.
-  assert.equal(await bg(), 'rgb(10, 10, 15)');
+  assert.equal(await bg(), 'rgb(13, 13, 13)');
   await page.emulateMedia({ colorScheme: 'light' });
-  assert.equal(await bg(), 'rgb(243, 244, 246)', 'auto con sistema claro');
+  assert.equal(await bg(), 'rgb(246, 244, 242)', 'auto con sistema claro');
   await settingBtn('theme', 'dark').click();
-  assert.equal(await bg(), 'rgb(10, 10, 15)', 'oscuro forzado');
+  assert.equal(await bg(), 'rgb(13, 13, 13)', 'oscuro forzado');
   await page.emulateMedia({ colorScheme: 'dark' });
   await settingBtn('theme', 'light').click();
-  assert.equal(await bg(), 'rgb(243, 244, 246)', 'claro forzado');
+  assert.equal(await bg(), 'rgb(246, 244, 242)', 'claro forzado');
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
   assert.equal((await savedSettings()).theme, 'light');
   await settingBtn('theme', 'auto').click();
-  assert.equal(await bg(), 'rgb(10, 10, 15)', 'auto con sistema oscuro');
+  assert.equal(await bg(), 'rgb(13, 13, 13)', 'auto con sistema oscuro');
   assert.equal((await ls('gymtracker.data')).sessions.length, 6, 'ajustar no toca el historial');
 
   // 4. Sobrecarga: con 4×10 a 22,5 kg se sugiere 25 kg; las aperturas (12, 13, 15) solo muestran el objetivo.
@@ -214,7 +214,7 @@ try {
   assert.equal(await page.locator('#plates-total').inputValue(), '100,5', 'rellena con la carga más alta del ejercicio');
   assert.equal(await page.locator('#plates-bar').inputValue(), '45');
   for (const id of ['#plates-total', '#plates-bar', '#plates-list']) {
-    assert.equal(await page.locator(id).evaluate(el => getComputedStyle(el).fontSize), '16px');
+    assert.ok(parseFloat(await page.locator(id).evaluate(el => getComputedStyle(el).fontSize)) >= 16, `${id}: al menos 16px`);
   }
   await page.locator('#plates-total').fill('225');
   assert.equal(await page.locator('#plates-result li').count(), 1);
@@ -338,8 +338,8 @@ try {
     return { w: im.naturalWidth, h: im.naturalHeight, bg: px(540, 1300), bar: px(10, 8), lit };
   });
   assert.deepEqual([decoded.w, decoded.h], [1080, 1350]);
-  assert.deepEqual(decoded.bg.slice(0, 3), [10, 10, 15], 'fondo de la tarjeta');
-  assert.notDeepEqual(decoded.bar.slice(0, 3), [10, 10, 15], 'barra de color arriba');
+  assert.deepEqual(decoded.bg.slice(0, 3), [13, 13, 13], 'fondo de la tarjeta');
+  assert.deepEqual(decoded.bar.slice(0, 3), [255, 90, 31], 'barra de acento arriba');
   assert.ok(decoded.lit > 500, 'hay texto dibujado');
   // Cancelar el menú de compartir no es un error; sin navigator.share se descarga el PNG.
   await page.evaluate(() => { window.__shareMode = 'abort'; });
@@ -373,7 +373,7 @@ try {
   await settingBtn('units', 'lb').click();
   await page.goBack();
   await page.waitForSelector('#screen-home.active');
-  await page.locator('#screen-home [data-screen="history"]').click();
+  await page.locator('#tab-history').click();
   await page.locator('#history-tabs [data-tab="body"]').click();
   assert.equal(await page.locator('#body-weight-label').textContent(), 'Peso (lb)');
   await page.locator('#body-weight').fill('154,3');

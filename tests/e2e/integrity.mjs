@@ -141,7 +141,7 @@ try {
     assert.match(text, /Se ha guardado una copia en gymtracker\.data\.backup/);
     assert.equal(await ls('gymtracker.data.backup'), raw);
     assert.match(await page.locator('#recovery-banner').textContent(), /versión más nueva/);
-    await page.locator('#screen-home [data-action="go-screen"][data-screen="settings"]').click();
+    await page.locator('#tab-settings').click();
     await page.waitForSelector('#screen-settings.active [data-action]');
     const toggle = page.locator('#settings-container [data-action="toggle-setting"]').first();
     await toggle.click();
@@ -155,7 +155,7 @@ try {
   if (runs(3)) {
     const sessions = [session('s-a', 1), session('s-b', 2), session('s-c', 3)];
     const { context, page, ls } = await open({ seed: { 'gymtracker.data': JSON.stringify({ schemaVersion: 2, sessions, body: [], settings: {} }) } });
-    await page.locator('#screen-home [data-action="go-screen"][data-screen="history"]').click();
+    await page.locator('#tab-history').click();
     await page.waitForSelector('#screen-history.active .session-card');
     const cards = page.locator('.session-card');
     assert.equal(await cards.count(), 3);
@@ -188,7 +188,7 @@ try {
     }, body);
     await page.reload();
     await page.waitForSelector('.session-btn');
-    await page.locator('#screen-home [data-action="go-screen"][data-screen="history"]').click();
+    await page.locator('#tab-history').click();
     await page.locator('[data-action="history-tab"][data-tab="body"]').click();
     const del = page.locator('[data-action="delete-body"]');
     await del.first().waitFor();

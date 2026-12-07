@@ -59,7 +59,7 @@ try {
   const summary = await page.locator('#summary-text').textContent();
   assert.match(summary, /42\.5kg/, 'el resumen no contiene el peso apuntado');
 
-  await page.getByRole('button', { name: /historial/i }).click();
+  await page.getByRole('button', { name: /Ver progreso/ }).click();
   await page.waitForSelector('#screen-history.active .session-header');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('gymtracker.data')));
   assert.equal(stored.schemaVersion, 2);

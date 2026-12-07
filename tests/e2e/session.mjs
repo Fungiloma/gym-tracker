@@ -117,7 +117,7 @@ try {
     assert.ok(box.height >= 43.5, `objetivo táctil de ${box.height}px`);
     assert.ok(box.width >= 43.5, `objetivo táctil de ${box.width}px de ancho`);
   }
-  assert.equal(await kgInput.evaluate(el => getComputedStyle(el).fontSize), '16px');
+  assert.ok(parseFloat(await kgInput.evaluate(el => getComputedStyle(el).fontSize)) >= 16, 'input de al menos 16px (sin zoom al enfocar)');
   assert.equal(await page.locator('#session-elapsed').textContent(), '0:00');
 
   // 2. Marcar una serie vacía sin nada que copiar avisa y no la marca.
@@ -289,7 +289,7 @@ try {
   assert.equal(await page.locator('[data-action="resume-session"]').count(), 0);
 
   // 17. Historial: borrar sesión y deshacer.
-  await page.locator('#screen-home [data-action="go-screen"][data-screen="history"]').click();
+  await page.locator('#tab-history').click();
   await page.waitForSelector('#screen-history.active .session-card');
   assert.equal(await page.evaluate(() => history.state.depth), 1);
   await page.locator('.session-card [data-action="delete-session"]').click();

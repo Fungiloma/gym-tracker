@@ -78,7 +78,7 @@ try {
   await page.reload();
   await page.waitForSelector('.session-btn');
 
-  await page.locator('[data-action="go-screen"][data-screen="history"]').first().click();
+  await page.locator('#tab-history').click();
   await page.waitForSelector('#screen-history.active .session-card');
   assert.equal(await page.locator('.session-card').count(), 2, 'historial leído de la clave antigua');
   assert.equal(await page.locator('#history-container img').count(), 0, 'se inyectó HTML');
@@ -107,7 +107,7 @@ try {
   assert.equal(await page.evaluate(() => window.__pwned), undefined, 'se ejecutó código inyectado');
 
   // 3. Volver a home e iniciar sesión: los inputs empiezan vacíos (el anterior va en placeholder).
-  await page.locator('#screen-history [data-action="go-back"]').click();
+  await page.locator('#tab-home').click();
   await page.waitForSelector('#screen-home.active .session-btn');
   await page.locator('.session-btn').first().click();
   await page.waitForSelector('#screen-session.active .kg-input');
@@ -148,12 +148,14 @@ try {
   assert.equal(st.timer.duration, 90);
 
   await bar.locator('#rest-toggle').click();
-  assert.equal(await bar.locator('#rest-toggle').textContent(), '▶');
+  assert.equal(await bar.locator('#rest-toggle').getAttribute('data-state'), 'paused');
+  assert.equal(await bar.locator('#rest-toggle').getAttribute('aria-label'), 'Reanudar descanso');
   const paused = await bar.locator('#rest-time').textContent();
   await page.waitForTimeout(1300);
   assert.equal(await bar.locator('#rest-time').textContent(), paused, 'pausado no avanza');
   await bar.locator('#rest-toggle').click();
-  assert.equal(await bar.locator('#rest-toggle').textContent(), '⏸');
+  assert.equal(await bar.locator('#rest-toggle').getAttribute('data-state'), 'running');
+  assert.equal(await bar.locator('#rest-toggle').getAttribute('aria-label'), 'Pausar descanso');
 
   await bar.locator('[data-action="rest-skip"]').click();
   assert.equal(await bar.isHidden(), true);
