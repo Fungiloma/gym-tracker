@@ -2,6 +2,15 @@
 
 Cambios por fase del plan de auditoría ([docs/PLAN-AUDITORIA.md](docs/PLAN-AUDITORIA.md)). El historial de commits es la fuente definitiva.
 
+## Fase 11a. Sistema de diseño y navegación inferior
+
+- Paleta nueva en tokens de `css/app.css`: naranja `#FF5A1F` sobre negro `#0D0D0D` en oscuro y `#D93F00` sobre `#F6F4F2` en claro. Fuera de los bloques de tokens no queda ningún color suelto; la tarjeta de compartir copia los tokens oscuros. Escalas de tipografía, espaciado, radios y sombras en tokens; cifras tabulares en kg, reps, cronómetro y estadísticas.
+- `tests/contrast.test.mjs` lee los tokens y comprueba texto ≥4,5:1 y controles ≥3:1 en ambos temas, que el tema claro forzado y el automático coinciden y que no vuelve el morado/índigo.
+- Barra inferior con cuatro pestañas (Hoy, Rutinas, Progreso, Ajustes) que sustituye a los botones grandes de la home. Se oculta en sesión, resumen, editor, biblioteca y calculadora de discos. Cambiar de pestaña no apila historial; atrás desde una pestaña vuelve a Hoy y desde Hoy sale de la app.
+- Iconos SVG propios en `js/icons.js` (createElementNS, sin librerías) en lugar de emojis en botones y pestañas. Cabecera con título grande en las pestañas y atrás con icono en los flujos.
+- Iconos de la app, `theme-color` y manifest con la nueva paleta; `icons/src/build_icons.js` funciona de nuevo como ESM y genera también `favicon.ico`. `CACHE_VERSION` sube a v9.
+- Nuevo E2E `tests/e2e/nav.mjs`.
+
 ## CI con E2E
 
 - Nuevo job `e2e` en `.github/workflows/ci.yml`: `npm ci`, Chromium de Playwright con caché y `npm run e2e` (los 12 E2E, Pixel 7 emulado). El job `check` (sintaxis y tests unitarios) no cambia.
