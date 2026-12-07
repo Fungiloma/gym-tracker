@@ -1,5 +1,6 @@
 // Pestañas de la pantalla de historial: sesiones, ejercicios, gráficas, calendario y cuerpo.
 // Funciones de render sin estado propio: reciben el estado de vista y los datos.
+import { icon } from './icons.js';
 import { h, renderHistory, formatDate } from './views.js';
 import { lineChart, barChart } from './charts.js';
 import { formatSeriesLine, fieldsForExerciseId, BODY_FIELDS } from './data.js';
@@ -72,7 +73,7 @@ function bestsGrid(b) {
 function exerciseDetail(state, data) {
   const id = state.exerciseId;
   const info = listExercises(data.sessions).find(e => e.id === id);
-  const back = h('button', { class: 'btn btn-secondary mb-16', dataset: { action: 'clear-exercise' } }, '← Todos los ejercicios');
+  const back = h('button', { class: 'btn btn-secondary mb-16', dataset: { action: 'clear-exercise' } }, icon('back', 'icon-sm'), 'Todos los ejercicios');
   if (!info) return [back, empty('🔍', 'Ejercicio sin historial')];
 
   const out = [back, h('div', { class: 'detail-title' }, info.name)];
@@ -144,7 +145,7 @@ function trends(state, data, now) {
         h('button', { class: 'btn btn-secondary', dataset: { action: 'summary-week', delta: '-1' }, disabled: state.weekOffset === 0, 'aria-label': 'Semana siguiente' }, '›'),
       ),
       h('pre', { class: 'summary-text', id: 'weekly-text' }, text),
-      h('button', { class: 'btn btn-primary mt-10', id: 'copy-weekly', dataset: { action: 'copy-weekly' } }, '📋 Copiar resumen semanal'),
+      h('button', { class: 'btn btn-primary mt-10', id: 'copy-weekly', dataset: { action: 'copy-weekly' } }, icon('copy', 'icon-sm'), 'Copiar resumen semanal'),
     ),
     h('div', { class: 'info-box' }, `🔥 Racha: ${streak.current} ${streak.current === 1 ? 'semana' : 'semanas'} seguidas (mejor: ${streak.best})`),
   ];
@@ -233,7 +234,7 @@ function body(data) {
       h('div', { class: 'exercise-name' }, formatDate(keyToTs(b.date))),
       h('div', { class: 'series-line' }, BODY_FIELDS.filter(f => b[f.key] !== null).map(f => `${f.label} ${String(f.key === 'weight' ? kgToDisplay(b[f.key]) : b[f.key]).replace('.', ',')} ${f.key === 'weight' ? unitLabel() : f.unit}`).join(' · ')),
     ),
-    h('button', { class: 'btn-delete', 'aria-label': `Borrar medida del ${b.date}`, dataset: { action: 'delete-body', date: b.date } }, '🗑'),
+    h('button', { class: 'btn-delete', 'aria-label': `Borrar medida del ${b.date}`, dataset: { action: 'delete-body', date: b.date } }, icon('trash')),
   ))));
   return out;
 }

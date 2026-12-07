@@ -43,6 +43,16 @@ export function buildShareCard(session, records = [], dateLabel = '') {
 
 // ==================== DIBUJO ====================
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+// La imagen es siempre oscura, sea cual sea el tema: copia de los tokens del tema oscuro de css/app.css
+// (tests/contrast.test.mjs comprueba que coinciden).
+export const CARD_COLORS = {
+  bg: '#0D0D0D',
+  surface: '#1A1A1A',
+  text: '#F5F5F5',
+  text2: '#A3A3A3',
+  accent: '#FF5A1F',
+  warning: '#FFB020',
+};
 
 function fit(ctx, text, maxWidth) {
   if (ctx.measureText(text).width <= maxWidth) return text;
@@ -54,23 +64,21 @@ function fit(ctx, text, maxWidth) {
 export function drawShareCard(ctx, model) {
   const pad = 72;
   const inner = CARD_W - pad * 2;
-  ctx.fillStyle = '#0a0a0f';
+  const C = CARD_COLORS;
+  ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
-  const grad = ctx.createLinearGradient(0, 0, CARD_W, 0);
-  grad.addColorStop(0, '#6366f1');
-  grad.addColorStop(1, '#a855f7');
-  ctx.fillStyle = grad;
+  ctx.fillStyle = C.accent;
   ctx.fillRect(0, 0, CARD_W, 16);
 
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#a5b4fc';
+  ctx.fillStyle = C.accent;
   ctx.font = `600 38px ${FONT}`;
   ctx.fillText('GYM TRACKER', pad, 120);
 
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = C.text;
   ctx.font = `700 64px ${FONT}`;
   ctx.fillText(fit(ctx, model.title, inner), pad, 220);
-  ctx.fillStyle = '#9ca3af';
+  ctx.fillStyle = C.text2;
   ctx.font = `400 38px ${FONT}`;
   ctx.fillText(model.date, pad, 280);
 
@@ -78,25 +86,25 @@ export function drawShareCard(ctx, model) {
   const boxW = (inner - 24 * (model.stats.length - 1)) / Math.max(1, model.stats.length);
   model.stats.forEach((st, i) => {
     const x = pad + i * (boxW + 24);
-    ctx.fillStyle = '#111827';
+    ctx.fillStyle = C.surface;
     ctx.fillRect(x, 330, boxW, 170);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = C.text;
     ctx.font = `700 52px ${FONT}`;
     ctx.fillText(fit(ctx, st.value, boxW - 32), x + 24, 422);
-    ctx.fillStyle = '#9ca3af';
+    ctx.fillStyle = C.text2;
     ctx.font = `400 30px ${FONT}`;
     ctx.fillText(st.label, x + 24, 474);
   });
 
   // Ejercicios
   let y = 590;
-  ctx.fillStyle = '#a5b4fc';
+  ctx.fillStyle = C.accent;
   ctx.font = `600 32px ${FONT}`;
   ctx.fillText('EJERCICIOS', pad, y);
   y += 30;
   model.exercises.forEach(ex => {
     y += 76;
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = C.text;
     ctx.font = `500 40px ${FONT}`;
     ctx.textAlign = 'right';
     const lineW = ctx.measureText(ex.line).width;
@@ -106,7 +114,7 @@ export function drawShareCard(ctx, model) {
   });
   if (model.moreExercises > 0) {
     y += 70;
-    ctx.fillStyle = '#9ca3af';
+    ctx.fillStyle = C.text2;
     ctx.font = `400 34px ${FONT}`;
     ctx.fillText(`y ${model.moreExercises} más`, pad, y);
   }
@@ -114,10 +122,10 @@ export function drawShareCard(ctx, model) {
   // Récords
   if (model.records.length) {
     y = Math.max(y + 100, 960);
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = C.warning;
     ctx.font = `600 32px ${FONT}`;
     ctx.fillText(model.records.length === 1 ? 'RÉCORD PERSONAL' : 'RÉCORDS PERSONALES', pad, y);
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = C.text;
     ctx.font = `400 34px ${FONT}`;
     model.records.forEach(r => {
       y += 56;
@@ -125,7 +133,7 @@ export function drawShareCard(ctx, model) {
     });
   }
 
-  ctx.fillStyle = '#4b5563';
+  ctx.fillStyle = C.text2;
   ctx.font = `400 28px ${FONT}`;
   ctx.fillText('Registrado en Gym Tracker', pad, CARD_H - 64);
 }
