@@ -29,7 +29,8 @@ export function renderNotices(container, notices) {
   container.replaceChildren(...notices.map(n => h('div', { class: 'notice notice-' + n.kind, role: 'note' }, n.text)));
 }
 
-export function renderHome(container, draft) {
+// home = { week: { sessions, volume }, streak: semanas seguidas, nextId: rutina sugerida o null }
+export function renderHome(container, draft, home = {}) {
   const items = [];
   const current = draft && getPlanSession(draft.planSessionId);
   if (current) {
@@ -44,7 +45,9 @@ export function renderHome(container, draft) {
       h('span', { class: 'resume-card-cta' }, icon('play')),
     ));
   }
+  if (home.week) items.push(weekCard(home.week, home.streak || 0));
   const list = planSessions();
+  if (list.length) items.push(h('h2', { class: 'section-title' }, 'Rutinas'));
   if (!list.length) {
     items.push(h('div', { class: 'empty-state' },
       h('div', { class: 'empty-state-emoji' }, '🗂️'),
@@ -53,12 +56,16 @@ export function renderHome(container, draft) {
     ));
   }
   list.forEach(p => {
+    const inProgress = !!current && current.id === p.id;
+    const next = !current && home.nextId === p.id;
     items.push(h('button', {
-      class: 'session-btn' + (p.name.includes('⭐') ? ' star' : '') + (current && current.id === p.id ? ' in-progress' : ''),
+      class: 'session-btn' + (inProgress ? ' in-progress' : '') + (next ? ' next' : ''),
       dataset: { action: 'start-session', planId: p.id },
     },
       h('div', { class: 'session-btn-emoji' }, p.emoji || '🏋️'),
       h('div', { class: 'session-btn-content' },
+        next ? h('div', { class: 'session-btn-tag' }, 'Siguiente') : null,
+        inProgress ? h('div', { class: 'session-btn-tag' }, 'En curso') : null,
         h('div', { class: 'session-btn-title' }, p.name),
         h('div', { class: 'session-btn-info' }, `${p.exercises.length} ejercicios` + (p.duration ? ` · ${p.duration} min` : '')),
       ),
@@ -66,6 +73,21 @@ export function renderHome(container, draft) {
     ));
   });
   container.replaceChildren(...items);
+}
+
+// Resumen de la semana en curso: sesiones, volumen y racha de semanas seguidas.
+function weekCard(week, streak) {
+  const stat = (value, label) => h('div', { class: 'week-stat' },
+    h('div', { class: 'week-stat-value' }, value),
+    h('div', { class: 'week-stat-label' }, label));
+  return h('section', { class: 'week-card', 'aria-label': 'Esta semana' },
+    h('div', { class: 'week-card-title' }, 'Esta semana'),
+    h('div', { class: 'week-stats' },
+      stat(String(week.sessions), week.sessions === 1 ? 'sesión' : 'sesiones'),
+      stat(fmtKg(week.volume), `${unitLabel()} de volumen`),
+      stat(String(streak), streak === 1 ? 'semana seguida' : 'semanas seguidas'),
+    ),
+  );
 }
 
 // ==================== SESSION ====================
@@ -76,19 +98,23 @@ export function renderSession(container, draft, ctx) {
   const names = libraryExercises().map(e => e.name);
   const guided = Number.isInteger(ctx.guided) ? Math.min(Math.max(ctx.guided, 0), draft.exercises.length - 1) : null;
   const count = draft.exercises.length;
+  // Una fila arriba: notas de la sesión (se abren debajo) y el cambio de vista. La pista solo sale
+  // mientras no hay ninguna serie hecha.
+  const started = draftStats(draft).filled > 0;
   container.replaceChildren(...[
-    h('div', { class: 'view-toggle' },
-      h('button', { class: 'btn btn-secondary', dataset: { action: 'toggle-guided' }, 'aria-pressed': String(guided !== null) },
-        icon(guided !== null ? 'list' : 'play'), guided !== null ? 'Ver lista completa' : 'Un ejercicio por pantalla')),
+    h('div', { class: 'session-top' },
+      guided === null || guided === 0 ? h('details', { class: 'note-box', open: draft.notes ? 'open' : null },
+        h('summary', {}, icon('note', 'icon-sm'), 'Notas de la sesión'),
+        h('textarea', {
+          class: 'note-input', maxlength: '2000', rows: '2', placeholder: 'Cómo te has sentido, molestias…',
+          'aria-label': 'Notas de la sesión', dataset: { note: 'session' },
+        }, draft.notes),
+      ) : null,
+      h('button', { class: 'tool-btn view-toggle', dataset: { action: 'toggle-guided' }, 'aria-pressed': String(guided !== null) },
+        icon(guided !== null ? 'list' : 'play', 'icon-sm'), guided !== null ? 'Ver lista' : 'Modo guiado'),
+    ),
     guided !== null ? guidedNav(draft, guided, 'top') : null,
-    guided === null || guided === 0 ? h('details', { class: 'note-box', open: draft.notes ? 'open' : null },
-      h('summary', {}, icon('note', 'icon-sm'), 'Notas de la sesión'),
-      h('textarea', {
-        class: 'note-input', maxlength: '2000', rows: '2', placeholder: 'Cómo te has sentido, molestias…',
-        'aria-label': 'Notas de la sesión', dataset: { note: 'session' },
-      }, draft.notes),
-    ) : null,
-    h('div', { class: 'hint' }, 'Toca ✓ en una serie vacía para copiar la anterior; toca la columna "Anterior" para usar la de la última sesión.'),
+    started ? null : h('div', { class: 'hint' }, 'Toca ✓ en una serie vacía para copiar la anterior, o la columna "Anterior" para repetir la última sesión.'),
     guided !== null
       ? [buildExerciseBlock(draft.exercises[guided], guided, count, ctx), guidedNav(draft, guided, 'bottom')]
       : draft.exercises.map((ex, exIdx) => buildExerciseBlock(ex, exIdx, count, ctx)),
@@ -116,8 +142,10 @@ function suggestionBox(s, exIdx) {
   const last = `Última vez (${new Date(s.date).toLocaleDateString('es-ES')}): ${fmtWeightNum(s.weight)} ${unitLabel()} × ${reps} reps.`;
   if (s.status === 'increase') {
     return h('div', { class: 'suggest suggest-up', dataset: { suggest: 'increase' } },
-      h('div', { class: 'suggest-title' }, icon('bulb', 'icon-sm'), `Sugerencia: prueba ${fmtWeightNum(s.next)} ${unitLabel()}`),
-      h('div', { class: 'suggest-why' }, `${last} Llegaste a ${s.range.max} reps en las ${s.planned} series; con el tope del rango ${s.range.min}-${s.range.max} en todas, se sugiere subir un escalón.`),
+      h('details', {},
+        h('summary', { class: 'suggest-title' }, icon('bulb', 'icon-sm'), h('span', {}, `Sugerencia: prueba ${fmtWeightNum(s.next)} ${unitLabel()}`), icon('chevronDown', 'icon-sm suggest-chevron')),
+        h('div', { class: 'suggest-why' }, `${last} Llegaste a ${s.range.max} reps en las ${s.planned} series; con el tope del rango ${s.range.min}-${s.range.max} en todas, se sugiere subir un escalón.`),
+      ),
       h('button', { class: 'tool-btn suggest-apply', dataset: { action: 'apply-suggestion', ex: String(exIdx) } }, 'Poner en las series vacías'),
     );
   }
@@ -125,8 +153,10 @@ function suggestionBox(s, exIdx) {
     ? `solo se hicieron ${s.done} de ${s.planned} series`
     : `no todas las series llegaron a ${s.range.max} reps`;
   return h('div', { class: 'suggest', dataset: { suggest: 'hold' } },
-    h('div', { class: 'suggest-title' }, icon('bulb', 'icon-sm'), `Objetivo: ${s.range.max} reps en las ${s.planned} series con ${fmtWeightNum(s.weight)} ${unitLabel()}`),
-    h('div', { class: 'suggest-why' }, `${last} Aún ${missing}; al conseguirlo se sugiere subir la carga.`),
+    h('details', {},
+      h('summary', { class: 'suggest-title' }, icon('bulb', 'icon-sm'), h('span', {}, `Objetivo: ${s.range.max} reps en las ${s.planned} series con ${fmtWeightNum(s.weight)} ${unitLabel()}`), icon('chevronDown', 'icon-sm suggest-chevron')),
+      h('div', { class: 'suggest-why' }, `${last} Aún ${missing}; al conseguirlo se sugiere subir la carga.`),
+    ),
   );
 }
 

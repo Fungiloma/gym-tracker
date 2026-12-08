@@ -30,7 +30,9 @@ import {
   removeExercise, restoreExercise, PLAN_LIMITS,
 } from './routines.js';
 import { renderRoutines, renderRoutineEditor, renderLibrary } from './editor.js';
-import { detectRecords, formatRecord, buildWeeklySummary, weekStart, addWeeks, dayKey, shiftMonth } from './stats.js';
+import {
+  detectRecords, formatRecord, buildWeeklySummary, weekStart, addWeeks, dayKey, shiftMonth, weeklyStats, weekStreaks, nextRoutineId,
+} from './stats.js';
 
 // ==================== STATE ====================
 // data: datos persistentes (gymtracker.data). draft: sesión en curso (gymtracker.draft).
@@ -97,7 +99,7 @@ function repaintAll() {
   if (currentScreen === 'settings') renderSettings($('settings-container'), settings());
   if (currentScreen === 'plates') showPlates();
   if (draft) renderSessionView();
-  if (currentScreen === 'home') renderHome($('sessions-list'), draft);
+  if (currentScreen === 'home') paintHome();
   if (currentScreen === 'history') renderHistoryScreen();
   renderHomeNotices();
 }
@@ -298,6 +300,15 @@ function quotaNotices() {
   return [{ kind: 'quota', text: `El almacenamiento del navegador va por el ${pct} %. Descarga una copia (Ajustes) y valora borrar sesiones antiguas antes de que se llene: con el almacenamiento lleno no se puede guardar.` }];
 }
 
+function paintHome() {
+  const [week] = weeklyStats(data.sessions, 1);
+  renderHome($('sessions-list'), draft, {
+    week,
+    streak: weekStreaks(data.sessions).current,
+    nextId: nextRoutineId(data.sessions, planSessions().map(p => p.id)),
+  });
+}
+
 function renderHomeNotices() {
   renderNotices($('home-notices'), [...(settings().progression ? deloadNotices(data.sessions) : []), ...quotaNotices()]);
 }
@@ -428,7 +439,7 @@ function showScreen(name) {
   if (name === 'home') {
     const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
     $('home-date').textContent = today.charAt(0).toUpperCase() + today.slice(1);
-    renderHome($('sessions-list'), draft);
+    paintHome();
     renderHomeNotices();
   }
   else if (name === 'history') openHistory();

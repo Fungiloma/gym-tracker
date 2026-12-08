@@ -4,6 +4,7 @@ import {
   epley1RM, seriesVolume, exerciseVolume, sessionVolume, countedSeries, pairsWeightReps, weekStart, addWeeks, dayKey,
   detectRecords, exerciseProgress, exerciseBests, listExercises, weeklyStats, weekStreaks, calendarMonth, shiftMonth,
   buildWeeklySummary, bodySeries, keyToTs, formatRecord,
+  nextRoutineId,
 } from '../js/stats.js';
 import { niceTicks, lineGeometry, barGeometry } from '../js/charts.js';
 import {
@@ -266,4 +267,15 @@ test('gráficas: ticks, geometría de líneas y barras, casos límite', () => {
   assert.ok(z.bars.every(b => b.h === 0 && Number.isFinite(b.y)), 'todo ceros no da NaN');
   const b = barGeometry([{ label: 'a', value: 10 }, { label: 'b', value: 20 }]);
   assert.ok(b.bars[1].h > b.bars[0].h);
+});
+
+test('siguiente rutina: rota tras la última sesión guardada y vuelve al principio', () => {
+  const ids = ['a', 'b', 'c'];
+  const s = (id, t) => ({ planSessionId: id, startedAt: t });
+  assert.equal(nextRoutineId([], ids), 'a', 'sin historial, la primera');
+  assert.equal(nextRoutineId([s('a', 1)], ids), 'b');
+  assert.equal(nextRoutineId([s('c', 5), s('a', 1)], ids), 'a', 'tras la última vuelve a la primera');
+  assert.equal(nextRoutineId([s('b', 9), s('c', 5)], ids), 'c', 'cuenta la más reciente, no el orden del array');
+  assert.equal(nextRoutineId([s('archivada', 10), s('a', 2)], ids), 'b', 'ignora rutinas que ya no están activas');
+  assert.equal(nextRoutineId([s('a', 1)], []), null);
 });
