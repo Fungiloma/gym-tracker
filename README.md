@@ -30,7 +30,7 @@ En iOS (Safari, "Añadir a pantalla de inicio") debería funcionar, pero no se p
 
 Son dos ficheros distintos y **el export del historial no incluye el plan**.
 
-- **Historial** (pestaña Progreso, "Copia de seguridad"): Descargar o Compartir JSON, Descargar CSV e Importar JSON. El JSON contiene sesiones, peso corporal y ajustes. Importar muestra una vista previa y fusiona por id: nunca sobrescribe lo local, solo añade lo nuevo. También lee el formato antiguo (v1) y rechaza ficheros de una versión más nueva.
+- **Historial** (pestaña Ajustes, "Copia de seguridad"): Descargar o Compartir JSON, Descargar CSV e Importar JSON. El JSON contiene sesiones, peso corporal y ajustes. Importar muestra una vista previa y fusiona por id: nunca sobrescribe lo local, solo añade lo nuevo. También lee el formato antiguo (v1) y rechaza ficheros de una versión más nueva.
 - **Plan** (pestaña Rutinas): Exportar plan e Importar plan. Importar **sustituye** rutinas y biblioteca, y conserva archivado lo que el historial necesita. Un fichero de historial se rechaza como plan y al revés.
 
 Para cambiar de móvil o proteger los datos, exporta ambos. Desinstalar la app o borrar los datos del sitio elimina el `localStorage`.
