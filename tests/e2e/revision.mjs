@@ -174,7 +174,7 @@ try {
     const { context, page } = await open({
       context: { timezoneId: 'Pacific/Auckland' }, clock: new Date('2026-06-10T20:00:00Z'),
     });
-    await page.locator('#tab-history').click();
+    await page.locator('#tab-settings').click();
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="export-json"]').click()]);
     assert.equal(dl.suggestedFilename(), 'gym-tracker-2026-06-11.json');
     await context.close();

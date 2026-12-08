@@ -171,9 +171,9 @@ try {
   assert.equal((await ls('gymtracker.draft')).exercises[0].series[0].weight, 60);
   await page.locator('[data-action="discard-session"]').click();
 
-  // 8. Export JSON y CSV.
-  await page.locator('#tab-history').click();
-  await page.waitForSelector('#screen-history.active .session-card');
+  // 8. Export JSON y CSV (copia de seguridad en Ajustes).
+  await page.locator('#tab-settings').click();
+  await page.waitForSelector('#screen-settings.active #backup-box');
   let [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="export-json"]').click()]);
   assert.match(download.suggestedFilename(), /^gym-tracker-\d{4}-\d{2}-\d{2}\.json$/);
   const exported = JSON.parse(readFileSync(await download.path(), 'utf8'));
@@ -205,6 +205,8 @@ try {
   assert.equal((await ls('gymtracker.data')).sessions.length, 1, 'la vista previa no modifica nada');
   await page.locator('[data-action="import-confirm"]').click();
   assert.equal(await preview.isVisible(), false);
+  await page.locator('#tab-history').click();
+  await page.waitForSelector('#screen-history.active .session-card');
   assert.equal(await page.locator('.session-card').count(), 2);
   const evilCard = page.locator('.session-card[data-id="evil-1"]');
   await evilCard.locator('.session-header').click();
@@ -214,6 +216,7 @@ try {
   assert.deepEqual((await ls('gymtracker.data')).sessions.map(s => s.id).sort(), [exported.sessions[0].id, 'evil-1'].sort());
 
   // 10. Import de un fichero que no es JSON: error en la vista previa, se puede cerrar.
+  await page.locator('#tab-settings').click();
   await page.setInputFiles('#import-file', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('<html>') });
   await preview.waitFor();
   assert.match(await preview.textContent(), /no es JSON válido/);
