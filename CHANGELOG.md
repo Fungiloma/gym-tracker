@@ -2,6 +2,11 @@
 
 Cambios por fase del plan de auditoría ([docs/PLAN-AUDITORIA.md](docs/PLAN-AUDITORIA.md)). El historial de commits es la fuente definitiva.
 
+## Dependabot
+
+- Acciones de CI: `actions/checkout` v7, `actions/cache` v6 y `actions/setup-node` v7 (la PR se titula "4 to 6", pero tras el rebase de Dependabot quedó en v7).
+- Playwright pasa de 1.63.0 a 1.65.2 con los 12 E2E en verde.
+
 ## Fase 11b. Pulido de pantallas
 
 - Hoy: tarjeta "Esta semana" (sesiones, volumen y semanas seguidas), la siguiente rutina de la rotación marcada como "Siguiente" y la que está en curso como "En curso". Se quita el aviso del chat de la portada.
@@ -25,7 +30,7 @@ Cambios por fase del plan de auditoría ([docs/PLAN-AUDITORIA.md](docs/PLAN-AUDI
 ## CI con E2E
 
 - Nuevo job `e2e` en `.github/workflows/ci.yml`: `npm ci`, Chromium de Playwright con caché y `npm run e2e` (los 12 E2E, Pixel 7 emulado). El job `check` (sintaxis y tests unitarios) no cambia.
-- Playwright pasa a devDependency con versión exacta (1.63.0) y se añade `package-lock.json`. Dependabot vigila también npm.
+- Playwright pasa a devDependency con versión exacta (entonces 1.63.0, ahora 1.65.2) y se añade `package-lock.json`. Dependabot vigila también npm.
 
 ## Fase 10b. Correcciones y rendimiento
 
