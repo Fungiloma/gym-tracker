@@ -184,8 +184,8 @@ try {
   await page.waitForSelector('.session-btn');
   assert.equal((await ls('gymtracker.data')).body.length, 2, 'sobrevive a la recarga');
 
-  // 6. Export incluye el peso corporal.
-  await page.locator('#tab-history').click();
+  // 6. Export incluye el peso corporal (copia de seguridad en Ajustes).
+  await page.locator('#tab-settings').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="export-json"]').click()]);
   const exported = JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(), 'utf8'));
   assert.equal(exported.schemaVersion, 2);

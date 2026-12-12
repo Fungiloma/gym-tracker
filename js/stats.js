@@ -256,6 +256,18 @@ export function weekStreaks(sessions, now = Date.now(), min = 1) {
   return { current: cur, best };
 }
 
+// Siguiente rutina de la rotación: la que sigue a la de la última sesión guardada (vuelve al principio tras
+// la última). Sin historial, o si la última rutina ya no está activa, la primera. null sin rutinas.
+export function nextRoutineId(sessions, routineIds) {
+  if (!routineIds.length) return null;
+  let last = null;
+  for (const s of sessions) {
+    if (routineIds.includes(s.planSessionId) && (!last || s.startedAt > last.startedAt)) last = s;
+  }
+  if (!last) return routineIds[0];
+  return routineIds[(routineIds.indexOf(last.planSessionId) + 1) % routineIds.length];
+}
+
 // ==================== CALENDARIO ====================
 // Mes en rejilla de semanas (lunes primero): celdas null fuera del mes, { day, key, count } dentro.
 export function calendarMonth(sessions, year, month) {

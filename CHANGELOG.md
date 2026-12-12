@@ -2,6 +2,17 @@
 
 Cambios por fase del plan de auditoría ([docs/PLAN-AUDITORIA.md](docs/PLAN-AUDITORIA.md)). El historial de commits es la fuente definitiva.
 
+## Fase 11b. Pulido de pantallas
+
+- Hoy: tarjeta "Esta semana" (sesiones, volumen y semanas seguidas), la siguiente rutina de la rotación marcada como "Siguiente" y la que está en curso como "En curso". Se quita el aviso del chat de la portada.
+- Sesión: notas y modo guiado en una sola fila, la pista solo al empezar y las sugerencias de carga plegadas (el botón de aplicarlas sigue a la vista).
+- Resumen: Copiar resumen e Imagen arriba, antes del texto.
+- La copia de seguridad del historial pasa de Progreso a Ajustes.
+- Ajustes: interruptores con pista y botón deslizante (role="switch"), explicación de la progresión plegable y la calculadora de discos en Herramientas.
+- Rutinas: sin la tarjeta "Rutinas" que repetía el título, textos más cortos y la biblioteca como fila de acceso.
+- Con un aviso visible, el final de la lista se puede desplazar por encima de él en vez de quedar tapado 8 s.
+- Nuevo E2E `tests/e2e/polish.mjs` y test unitario de la siguiente rutina. `CACHE_VERSION` sube a v10.
+
 ## Fase 11a. Sistema de diseño y navegación inferior
 
 - Paleta nueva en tokens de `css/app.css`: naranja `#FF5A1F` sobre negro `#0D0D0D` en oscuro y `#D93F00` sobre `#F6F4F2` en claro. Fuera de los bloques de tokens no queda ningún color suelto; la tarjeta de compartir copia los tokens oscuros. Escalas de tipografía, espaciado, radios y sombras en tokens; cifras tabulares en kg, reps, cronómetro y estadísticas.

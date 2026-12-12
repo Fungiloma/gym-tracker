@@ -25,7 +25,7 @@ function toggle(key, label, hint, on) {
       hint ? h('div', { class: 'setting-hint' }, hint) : null),
     h('button', {
       class: 'switch', role: 'switch', 'aria-checked': String(on), 'aria-label': label, dataset: { action: 'toggle-setting', key },
-    }, on ? 'Sí' : 'No'),
+    }, h('span', { class: 'switch-thumb', 'aria-hidden': 'true' })),
   );
 }
 
@@ -56,12 +56,20 @@ export function renderSettings(container, settings) {
     h('section', { class: 'data-box mt-10' },
       h('div', { class: 'data-box-title' }, 'Progresión'),
       toggle('progression', 'Sugerencias y avisos', 'Sugerencia de carga en cada ejercicio y avisos de descarga.', settings.progression),
-      h('div', { class: 'explain' },
+      h('details', { class: 'explain' },
+        h('summary', {}, 'Cómo funcionan las reglas', icon('chevronDown', 'icon-sm')),
         h('p', {}, 'Sobrecarga: si en la última sesión de un ejercicio con rango de repeticiones (p. ej. 8-10) hiciste todas las series del plan y en todas llegaste al tope del rango, se sugiere subir la carga 2,5 kg (5 lb) sobre la más alta. Si no, se muestra qué falta. No se aplica a drop sets, myo-reps, superseries ni circuitos.'),
         h('p', {}, 'Descarga: aviso tras 6 semanas seguidas entrenando, o si el 1RM estimado de un ejercicio queda por debajo del 95 % de su mejor valor reciente en las dos últimas sesiones.'),
         h('p', {}, 'Son reglas fijas y orientativas para organizar el entreno. No son asesoramiento médico ni un plan personalizado.')),
     ),
-    h('button', { class: 'btn btn-secondary mt-10', dataset: { action: 'open-plates' } }, icon('calculator', 'icon-sm'), 'Calculadora de discos'),
+    h('section', { class: 'data-box mt-10' },
+      h('div', { class: 'data-box-title' }, 'Herramientas'),
+      h('button', { class: 'list-row mt-10', dataset: { action: 'open-plates' } },
+        h('span', { class: 'list-main' },
+          h('span', { class: 'list-title' }, 'Calculadora de discos'),
+          h('span', { class: 'list-sub' }, 'Qué discos poner en cada lado de la barra')),
+        icon('chevronRight')),
+    ),
   );
 }
 

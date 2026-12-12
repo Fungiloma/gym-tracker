@@ -29,10 +29,6 @@
       <div class="content">
         <div id="home-notices"></div>
         <div id="sessions-list"></div>
-
-        <div class="info-box" data-icon="info">
-          <span>Al terminar cada sesión, copia el resumen y pégalo en el chat. Yo lo guardaré y haré el análisis semanal cuando quieras.</span>
-        </div>
       </div>
     </div>
 
@@ -77,25 +73,26 @@
         <h1>Sesión completada</h1>
       </header>
       <div class="content">
-        <div class="modal-header mb-20">
+        <div class="modal-header mb-16">
           <div class="modal-emoji" data-icon="trophy"></div>
           <div class="modal-title">¡Sesión completada!</div>
           <div class="modal-subtitle" id="summary-session-name"></div>
         </div>
 
-        <div class="summary-box">
-          <div class="summary-label">Copia esto y pégalo en el chat:</div>
+        <div class="records-box mb-16" id="summary-records" role="status" hidden></div>
+
+        <div class="summary-actions">
+          <button class="btn btn-primary" data-action="copy-summary" id="copy-btn" data-icon="copy">Copiar resumen</button>
+          <button class="btn btn-secondary" data-action="share-card" id="share-card-btn" data-icon="image">Imagen</button>
+        </div>
+        <div class="share-preview" id="share-preview" hidden></div>
+
+        <div class="summary-box mt-16">
+          <div class="summary-label">Resumen para pegar en el chat</div>
           <pre id="summary-text" class="summary-text"></pre>
         </div>
 
-        <div class="records-box" id="summary-records" role="status" hidden></div>
-
-        <button class="btn btn-primary mt-16" data-action="copy-summary" id="copy-btn" data-icon="copy">Copiar para pegar en el chat</button>
-
-        <button class="btn btn-secondary mt-10" data-action="share-card" id="share-card-btn" data-icon="image">Compartir imagen</button>
-        <div class="share-preview" id="share-preview" hidden></div>
-
-        <button class="btn btn-secondary mt-10" data-action="go-screen" data-screen="history" data-icon="progress">Ver progreso</button>
+        <button class="btn btn-secondary mt-16" data-action="go-screen" data-screen="history" data-icon="progress">Ver progreso</button>
       </div>
     </div>
 
@@ -128,9 +125,19 @@
 
         <div id="history-container"></div>
 
-        <section class="data-box" aria-labelledby="data-box-title">
+      </div>
+    </div>
+
+    <!-- AJUSTES (pestaña raíz) -->
+    <div class="screen" id="screen-settings" role="tabpanel" aria-labelledby="tab-settings">
+      <header class="header-large">
+        <h1>Ajustes</h1>
+      </header>
+      <div class="content">
+        <div id="settings-container"></div>
+        <section class="data-box mt-10" id="backup-box" aria-labelledby="data-box-title">
           <div class="data-box-title" id="data-box-title" data-icon="save">Copia de seguridad</div>
-          <div class="data-box-text">Los datos solo están en este móvil. Exporta de vez en cuando.</div>
+          <div class="data-box-text">El historial solo está en este móvil. Descarga una copia de vez en cuando; el plan se exporta aparte, en Rutinas.</div>
           <div class="data-actions">
             <button class="btn btn-secondary" data-action="export-json">Descargar JSON</button>
             <button class="btn btn-secondary" data-action="share-json" id="share-json-btn" hidden>Compartir JSON</button>
@@ -141,14 +148,6 @@
           <div id="import-preview" class="import-preview" role="region" aria-live="polite" hidden></div>
         </section>
       </div>
-    </div>
-
-    <!-- AJUSTES (pestaña raíz) -->
-    <div class="screen" id="screen-settings" role="tabpanel" aria-labelledby="tab-settings">
-      <header class="header-large">
-        <h1>Ajustes</h1>
-      </header>
-      <div class="content" id="settings-container"></div>
     </div>
 
     <!-- RUTINAS (pestaña raíz) -->
