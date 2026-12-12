@@ -132,7 +132,7 @@ Salida: la app abre y guarda sin red en Chromium emulado.
 
 ## Fase 8. Icono (sesión aparte)
 
-Tarea independiente, lanzada como sesión propia. No puedo generar imágenes con un modelo de imagen: la sesión creará el icono de forma programática (SVG/Pillow) con tu paleta (`#6366f1` sobre `#0a0a0f`), exportará 192, 512 y 512 maskable más `apple-touch-icon`, y lo validará en el manifest. Si prefieres un diseño propio, sube una imagen cuadrada y la sesión solo la recorta y exporta.
+Tarea independiente, lanzada como sesión propia. No puedo generar imágenes con un modelo de imagen: la sesión creará el icono de forma programática (SVG/Pillow) con la paleta de entonces (`#6366f1` sobre `#0a0a0f`, sustituida en la fase 11a por naranja sobre negro), exportará 192, 512 y 512 maskable más `apple-touch-icon`, y lo validará en el manifest. Si prefieres un diseño propio, sube una imagen cuadrada y la sesión solo la recorta y exporta.
 
 ## Fase 9. Documentación y gobierno
 
@@ -154,6 +154,24 @@ Tarea independiente, lanzada como sesión propia. No puedo generar imágenes con
 | Comportamiento real de Android distinto de la emulación (notificaciones, Wake Lock, vibración) | Lista de comprobaciones manual del usuario tras cada merge |
 | SW antiguo sirve versión vieja tras desplegar | Nuevo nombre de caché y aviso de actualización |
 | Reglas de progresión mal calibradas dan consejos malos | Reglas simples, visibles y desactivables; sin presentarlas como asesoramiento |
+
+## Estado final
+
+Todas las fases están fusionadas en `master` con una PR por fase. Lo que sigue lo cubren los tests y el CI; lo que no se ha podido probar aquí está al final de esta sección.
+
+| Fase | PR | Qué quedó |
+|---|---|---|
+| 0 a 9 | #1 a #10 | Base, reestructura, datos v2, registro rápido, historial, progresión, plan editable, PWA, icono y documentación, como se describen arriba |
+| 10a | #13 | Integridad de datos: datos dañados o de versión más nueva no se sobrescriben, doble toque en borrar deshace junto, el último valor tecleado se guarda en segundo plano y el borrador de una rutina perdida se copia a `gymtracker.draft.backup` |
+| 10b | #14 | Correcciones de la revisión de código (docs/REVISION-CODIGO.md): series solo hechas con ✓, récords de repeticiones a igual peso, historial paginado y aviso de cuota |
+| E2E en CI | #15 | Job `e2e` en `.github/workflows/ci.yml` (Playwright, Chromium emulando un Pixel 7) junto al job `check` |
+| 11a | #19 | Sistema de diseño naranja (`#FF5A1F` sobre `#0D0D0D` en oscuro, `#D93F00` sobre `#F6F4F2` en claro) con tokens y test de contraste, iconos SVG propios y barra inferior con cuatro pestañas (Hoy, Rutinas, Progreso, Ajustes). Pila del historial acotada: cambiar de pestaña no apila y atrás vuelve a Hoy. `CACHE_VERSION` v9 |
+| 11b | #20 | Pulido de Hoy (semana y siguiente rutina), sesión compacta, resumen con copiar arriba, copia de seguridad del historial en Ajustes, interruptores reales y Rutinas sin títulos repetidos. `CACHE_VERSION` v10 |
+| Dependabot | #11, #16, #18, #21 | `actions/checkout` v7, `actions/cache` v6, `actions/setup-node` v7 (el título de #18 dice 6; tras el rebase de Dependabot quedó en 7) y Playwright 1.65.2 |
+
+Verificación en el entorno de trabajo: 159 tests unitarios y los 12 ficheros E2E en verde, sin violaciones de CSP, y capturas a 412x915 en oscuro y claro de Hoy, sesión, Rutinas y Ajustes revisadas a mano. Con Playwright 1.65.2 los E2E se ejecutaron con el Chromium preinstalado del entorno, no con el que fija esa versión; el job de CI sí usa el fijado y pasó.
+
+No verificado: Android real (botón atrás y gesto atrás, barra de gestos y safe-area, barra de estado con `theme-color`), icono instalado en el launcher, actualización del Service Worker desde una versión instalada antes de v9, sonido, vibración, Wake Lock y notificación de fin de descanso.
 
 ## Fuera de alcance
 
