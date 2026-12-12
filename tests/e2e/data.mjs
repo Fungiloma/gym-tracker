@@ -172,7 +172,7 @@ try {
   await page.locator('[data-action="discard-session"]').click();
 
   // 8. Export JSON y CSV.
-  await page.locator('#screen-home [data-action="go-screen"][data-screen="history"]').click();
+  await page.locator('#tab-history').click();
   await page.waitForSelector('#screen-history.active .session-card');
   let [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="export-json"]').click()]);
   assert.match(download.suggestedFilename(), /^gym-tracker-\d{4}-\d{2}-\d{2}\.json$/);
@@ -209,7 +209,7 @@ try {
   const evilCard = page.locator('.session-card[data-id="evil-1"]');
   await evilCard.locator('.session-header').click();
   assert.ok((await evilCard.textContent()).includes(XSS));
-  assert.equal(await page.locator('#history-container img, #history-container svg').count(), 0);
+  assert.equal(await page.locator('#history-container img, #history-container svg:not(.icon)').count(), 0, 'solo los iconos propios');
   assert.equal(await page.evaluate(() => window.__pwned), undefined, 'se ejecutó código inyectado');
   assert.deepEqual((await ls('gymtracker.data')).sessions.map(s => s.id).sort(), [exported.sessions[0].id, 'evil-1'].sort());
 
@@ -221,7 +221,7 @@ try {
   assert.equal(await preview.isVisible(), false);
 
   // 11. Cuota llena: aviso visible y el borrador se conserva.
-  await page.locator('#screen-history [data-action="go-back"]').click();
+  await page.locator('#tab-home').click();
   await page.locator('.session-btn').nth(1).click();
   await page.waitForSelector('#screen-session.active');
   await type(kg(0), '120');

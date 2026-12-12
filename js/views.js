@@ -6,6 +6,7 @@ import { draftStats, formatPrevious, formatPreviousShort, formatSeriesLine, fiel
 import { sessionVolume, fmtKg } from './stats.js';
 import { formatRest, formatRemaining, ringOffset } from './timers.js';
 import { kgToDisplay, fmtWeightNum, unitLabel } from './units.js';
+import { icon } from './icons.js';
 
 // Crea un elemento. attrs: class, dataset ({...}) y atributos planos. children: nodos o texto.
 export function h(tag, attrs = {}, ...children) {
@@ -35,9 +36,12 @@ export function renderHome(container, draft) {
     const started = new Date(draft.startedAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
     const { filled, total } = draftStats(draft);
     items.push(h('button', { class: 'resume-card', dataset: { action: 'resume-session' } },
-      h('div', { class: 'resume-card-label' }, 'Sesión en curso'),
-      h('div', { class: 'resume-card-title' }, current.name),
-      h('div', { class: 'resume-card-info' }, `Empezada a las ${started} · ${filled}/${total} series apuntadas · Continuar ›`),
+      h('div', { class: 'resume-card-main' },
+        h('div', { class: 'resume-card-label' }, 'Continuar entreno'),
+        h('div', { class: 'resume-card-title' }, current.name),
+        h('div', { class: 'resume-card-info' }, `Empezada a las ${started} · ${filled}/${total} series apuntadas`),
+      ),
+      h('span', { class: 'resume-card-cta' }, icon('play')),
     ));
   }
   const list = planSessions();
@@ -45,7 +49,7 @@ export function renderHome(container, draft) {
     items.push(h('div', { class: 'empty-state' },
       h('div', { class: 'empty-state-emoji' }, '🗂️'),
       h('div', { class: 'empty-state-title' }, 'No hay rutinas'),
-      h('div', { class: 'empty-state-text' }, 'Crea una en Rutinas y ejercicios'),
+      h('div', { class: 'empty-state-text' }, 'Crea una en la pestaña Rutinas'),
     ));
   }
   list.forEach(p => {
@@ -58,7 +62,7 @@ export function renderHome(container, draft) {
         h('div', { class: 'session-btn-title' }, p.name),
         h('div', { class: 'session-btn-info' }, `${p.exercises.length} ejercicios` + (p.duration ? ` · ${p.duration} min` : '')),
       ),
-      h('div', { class: 'session-btn-arrow' }, '›'),
+      h('div', { class: 'session-btn-arrow' }, icon('chevronRight')),
     ));
   });
   container.replaceChildren(...items);
@@ -75,10 +79,10 @@ export function renderSession(container, draft, ctx) {
   container.replaceChildren(...[
     h('div', { class: 'view-toggle' },
       h('button', { class: 'btn btn-secondary', dataset: { action: 'toggle-guided' }, 'aria-pressed': String(guided !== null) },
-        guided !== null ? '☰ Ver lista completa' : '▶ Un ejercicio por pantalla')),
+        icon(guided !== null ? 'list' : 'play'), guided !== null ? 'Ver lista completa' : 'Un ejercicio por pantalla')),
     guided !== null ? guidedNav(draft, guided, 'top') : null,
     guided === null || guided === 0 ? h('details', { class: 'note-box', open: draft.notes ? 'open' : null },
-      h('summary', {}, '📝 Notas de la sesión'),
+      h('summary', {}, icon('note', 'icon-sm'), 'Notas de la sesión'),
       h('textarea', {
         class: 'note-input', maxlength: '2000', rows: '2', placeholder: 'Cómo te has sentido, molestias…',
         'aria-label': 'Notas de la sesión', dataset: { note: 'session' },
@@ -112,7 +116,7 @@ function suggestionBox(s, exIdx) {
   const last = `Última vez (${new Date(s.date).toLocaleDateString('es-ES')}): ${fmtWeightNum(s.weight)} ${unitLabel()} × ${reps} reps.`;
   if (s.status === 'increase') {
     return h('div', { class: 'suggest suggest-up', dataset: { suggest: 'increase' } },
-      h('div', { class: 'suggest-title' }, `💡 Sugerencia: prueba ${fmtWeightNum(s.next)} ${unitLabel()}`),
+      h('div', { class: 'suggest-title' }, icon('bulb', 'icon-sm'), `Sugerencia: prueba ${fmtWeightNum(s.next)} ${unitLabel()}`),
       h('div', { class: 'suggest-why' }, `${last} Llegaste a ${s.range.max} reps en las ${s.planned} series; con el tope del rango ${s.range.min}-${s.range.max} en todas, se sugiere subir un escalón.`),
       h('button', { class: 'tool-btn suggest-apply', dataset: { action: 'apply-suggestion', ex: String(exIdx) } }, 'Poner en las series vacías'),
     );
@@ -121,7 +125,7 @@ function suggestionBox(s, exIdx) {
     ? `solo se hicieron ${s.done} de ${s.planned} series`
     : `no todas las series llegaron a ${s.range.max} reps`;
   return h('div', { class: 'suggest', dataset: { suggest: 'hold' } },
-    h('div', { class: 'suggest-title' }, `💡 Objetivo: ${s.range.max} reps en las ${s.planned} series con ${fmtWeightNum(s.weight)} ${unitLabel()}`),
+    h('div', { class: 'suggest-title' }, icon('bulb', 'icon-sm'), `Objetivo: ${s.range.max} reps en las ${s.planned} series con ${fmtWeightNum(s.weight)} ${unitLabel()}`),
     h('div', { class: 'suggest-why' }, `${last} Aún ${missing}; al conseguirlo se sugiere subir la carga.`),
   );
 }
@@ -151,10 +155,10 @@ function buildExerciseBlock(ex, exIdx, count, ctx) {
       h('span', { class: 'badge badge-' + type }, badge ? badge.label : ''),
     ),
     h('div', { class: 'exercise-tools' },
-      exerciseButton('move-exercise', exIdx, 'Subir ejercicio', '↑', { disabled: exIdx === 0, data: { dir: '-1' } }),
-      exerciseButton('move-exercise', exIdx, 'Bajar ejercicio', '↓', { disabled: exIdx === count - 1, data: { dir: '1' } }),
-      exerciseButton('open-substitute', exIdx, 'Sustituir ejercicio', '⇄ Sustituir'),
-      fields.some(f => f.unit === 'kg') ? exerciseButton('open-plates', exIdx, 'Calculadora de discos', '🧮 Discos') : null,
+      exerciseButton('move-exercise', exIdx, 'Subir ejercicio', icon('arrowUp'), { disabled: exIdx === 0, data: { dir: '-1' } }),
+      exerciseButton('move-exercise', exIdx, 'Bajar ejercicio', icon('arrowDown'), { disabled: exIdx === count - 1, data: { dir: '1' } }),
+      exerciseButton('open-substitute', exIdx, 'Sustituir ejercicio', [icon('swap', 'icon-sm'), 'Sustituir']),
+      fields.some(f => f.unit === 'kg') ? exerciseButton('open-plates', exIdx, 'Calculadora de discos', [icon('calculator', 'icon-sm'), 'Discos']) : null,
     ),
     suggestion ? suggestionBox(suggestion, exIdx) : null,
     ctx.substituting === exIdx ? buildSubstituteBox(exIdx) : null,
@@ -165,16 +169,16 @@ function buildExerciseBlock(ex, exIdx, count, ctx) {
     ),
     ex.series.map((s, seriesIdx) => buildSeriesRow(ex, exIdx, s, seriesIdx, fields, prevSeries[seriesIdx])),
     h('div', { class: 'exercise-footer' },
-      exerciseButton('add-series', exIdx, 'Añadir serie', '+ Serie'),
-      exerciseButton('remove-series', exIdx, 'Quitar la última serie', '− Serie', { disabled: ex.series.length <= 1 }),
+      exerciseButton('add-series', exIdx, 'Añadir serie', [icon('plus', 'icon-sm'), 'Serie']),
+      exerciseButton('remove-series', exIdx, 'Quitar la última serie', [icon('minus', 'icon-sm'), 'Serie'], { disabled: ex.series.length <= 1 }),
       h('div', { class: 'rest-step', role: 'group', 'aria-label': 'Descanso de este ejercicio' },
-        exerciseButton('rest-step', exIdx, 'Restar 15 segundos al descanso', '−', { data: { delta: '-15' } }),
+        exerciseButton('rest-step', exIdx, 'Restar 15 segundos al descanso', icon('minus'), { data: { delta: '-15' } }),
         h('span', { class: 'rest-step-value' }, rest > 0 ? '⏱ ' + formatRest(rest) : '⏱ sin descanso'),
-        exerciseButton('rest-step', exIdx, 'Sumar 15 segundos al descanso', '+', { data: { delta: '15' } }),
+        exerciseButton('rest-step', exIdx, 'Sumar 15 segundos al descanso', icon('plus'), { data: { delta: '15' } }),
       ),
     ),
     h('details', { class: 'note-box', open: ex.notes ? 'open' : null },
-      h('summary', {}, '📝 Nota del ejercicio'),
+      h('summary', {}, icon('note', 'icon-sm'), 'Nota del ejercicio'),
       h('textarea', {
         class: 'note-input', maxlength: '2000', rows: '2', placeholder: 'Ajuste de máquina, sensaciones…',
         'aria-label': `Nota de ${ex.name}`, dataset: { note: 'exercise', ex: String(exIdx) },
@@ -255,7 +259,7 @@ function buildSeriesRow(ex, exIdx, s, seriesIdx, fields, prev) {
       h('button', {
         class: 'check-btn' + (s.done ? ' on' : ''), 'aria-pressed': String(!!s.done),
         'aria-label': `Serie ${seriesIdx + 1} hecha`, dataset: { action: 'toggle-series', ...at },
-      }, '✓'),
+      }, icon('check')),
     ),
   );
 }
@@ -269,7 +273,8 @@ export function renderRestBar(bar, timer) {
   bar.querySelector('#rest-label').textContent = timer.label || 'Descanso';
   updateRestBar(bar, timer.remaining, timer.duration);
   const toggle = bar.querySelector('#rest-toggle');
-  toggle.textContent = timer.paused ? '▶' : '⏸';
+  toggle.replaceChildren(icon(timer.paused ? 'play' : 'pause'));
+  toggle.dataset.state = timer.paused ? 'paused' : 'running';
   toggle.setAttribute('aria-label', timer.paused ? 'Reanudar descanso' : 'Pausar descanso');
 }
 
@@ -297,8 +302,8 @@ function sessionCard(session, expanded) {
         volume > 0 ? h('div', { class: 'session-volume' }, `${fmtKg(volume)} ${unitLabel()} de volumen`) : null,
       ),
       h('div', { class: 'session-actions' },
-        h('button', { class: 'btn-delete', title: 'Borrar sesión', 'aria-label': 'Borrar sesión', dataset: { action: 'delete-session', id } }, '🗑'),
-        h('button', { class: 'btn-expand', 'aria-label': 'Ver detalle' }, '▼'),
+        h('button', { class: 'btn-delete', title: 'Borrar sesión', 'aria-label': 'Borrar sesión', dataset: { action: 'delete-session', id } }, icon('trash')),
+        h('button', { class: 'btn-expand', 'aria-label': 'Ver detalle' }, icon('chevronDown')),
       ),
     ),
     h('div', { class: 'session-details' },

@@ -68,7 +68,7 @@ try {
   assert.equal(await page.locator('#sessions-list .session-btn').count(), 4, 'plan por defecto: 4 rutinas');
 
   // 1. Pantalla de rutinas: el plan actual es la rutina por defecto. Sin gymtracker.plan hasta editar.
-  await page.locator('[data-screen="routines"]').click();
+  await page.locator('#tab-routines').click();
   await page.waitForSelector('#screen-routines.active .editor-row');
   assert.equal(await routinesScreen.locator('.editor-list > .editor-row').count(), 4);
   assert.equal(await ls('gymtracker.plan'), null);
@@ -184,7 +184,7 @@ try {
   // 8. Con historial no se borra, se archiva: sale del inicio y el historial se conserva.
   await page.goto(base);
   await page.waitForSelector('#screen-home.active');
-  await page.locator('[data-screen="routines"]').click();
+  await page.locator('#tab-routines').click();
   await page.waitForSelector('#screen-routines.active .editor-row');
   const e2eRow = routinesScreen.locator('.editor-list > .editor-row[data-routine="r-rutina-e2e"]');
   assert.equal(await e2eRow.locator('[data-action="routine-remove"]').getAttribute('aria-label'), 'Archivar Rutina E2E');
@@ -209,7 +209,7 @@ try {
   await page.goBack();
   await page.waitForSelector('#screen-home.active');
   assert.equal(await page.locator('#sessions-list .session-btn').count(), 4);
-  await page.locator('#screen-home [data-screen="history"]').click();
+  await page.locator('#tab-history').click();
   await page.waitForSelector('#screen-history.active .session-card');
   assert.equal(await page.locator('.session-card').count(), 1, 'el historial no cambia al archivar');
   await page.locator('.session-card .session-header').first().click();
@@ -217,7 +217,7 @@ try {
 
   // 9. Duplicar y reordenar: la copia va detrás del original y se puede subir.
   await page.goto(base);
-  await page.locator('[data-screen="routines"]').click();
+  await page.locator('#tab-routines').click();
   await page.waitForSelector('#screen-routines.active .editor-row');
   await routinesScreen.locator('.editor-row[data-routine="pierna"] [data-action="routine-duplicate"]').click();
   await page.waitForFunction(() => /Rutina duplicada/.test(document.getElementById('toast').textContent));
@@ -275,7 +275,7 @@ try {
   assert.equal(await page.locator('#sessions-list b').count(), 0);
 
   // 12. Volver al plan original.
-  await page.locator('[data-screen="routines"]').click();
+  await page.locator('#tab-routines').click();
   await page.locator('[data-action="plan-reset"]').click();
   await page.waitForFunction(() => /Plan original/.test(document.getElementById('toast').textContent));
   await page.goBack();

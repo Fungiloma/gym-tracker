@@ -128,20 +128,21 @@ try {
   // 3. Bug 16: dos "atrás" seguidos antes del popstate no sacan de la app.
   if (runs(3)) {
     const { context, page } = await open();
-    await page.locator('#screen-home [data-screen="settings"]').click();
+    // Ajustes (pestaña) → calculadora de discos (flujo). Dos toques seguidos en "atrás" solo deshacen uno.
+    await page.locator('#tab-settings').click();
     await page.waitForSelector('#screen-settings.active');
+    await page.locator('#screen-settings [data-action="open-plates"]').click();
+    await page.waitForSelector('#screen-plates.active');
     await page.evaluate(() => {
-      const b = document.querySelector('#screen-settings [data-action="go-back"]');
+      const b = document.querySelector('#screen-plates [data-action="go-back"]');
       b.click();
       b.click();
     });
     await page.waitForTimeout(700);
     assert.equal(page.url(), base, 'sigue en la app');
-    assert.equal(await page.locator('#screen-home.active').count(), 1);
-    // Y un "atrás" posterior sigue funcionando.
-    await page.locator('#screen-home [data-screen="settings"]').click();
-    await page.waitForSelector('#screen-settings.active');
-    await page.locator('#screen-settings [data-action="go-back"]').click();
+    assert.equal(await page.locator('#screen-settings.active').count(), 1, 'vuelve a la pestaña de origen, no más atrás');
+    // Y un "atrás" posterior sigue funcionando: desde Ajustes vuelve a Hoy.
+    await page.goBack();
     await page.waitForSelector('#screen-home.active');
     await finish(page);
     await context.close();
@@ -151,7 +152,7 @@ try {
   if (runs(4)) {
     {
       const { context, page } = await open({ seed: { 'gymtracker.data': oneSession() }, init: () => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) }, configurable: true }); document.execCommand = () => false; } });
-      await page.locator('#screen-home [data-screen="history"]').click();
+      await page.locator('#tab-history').click();
       await page.locator('[data-action="history-tab"][data-tab="trends"]').click();
       await page.locator('#copy-weekly').click();
       await page.locator('#toast').waitFor();
@@ -160,7 +161,7 @@ try {
     }
     {
       const { context, page } = await open({ seed: { 'gymtracker.data': oneSession() }, init: () => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) }, configurable: true }); document.execCommand = () => true; } });
-      await page.locator('#screen-home [data-screen="history"]').click();
+      await page.locator('#tab-history').click();
       await page.locator('[data-action="history-tab"][data-tab="trends"]').click();
       await page.locator('#copy-weekly').click();
       await page.waitForSelector('#copy-weekly.copied');
@@ -173,7 +174,7 @@ try {
     const { context, page } = await open({
       context: { timezoneId: 'Pacific/Auckland' }, clock: new Date('2026-06-10T20:00:00Z'),
     });
-    await page.locator('#screen-home [data-screen="history"]').click();
+    await page.locator('#tab-history').click();
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="export-json"]').click()]);
     assert.equal(dl.suggestedFilename(), 'gym-tracker-2026-06-11.json');
     await context.close();
@@ -191,7 +192,7 @@ try {
       };
     }) });
     const { context, page } = await open({ seed: { 'gymtracker.data': many } });
-    await page.locator('#screen-home [data-screen="history"]').click();
+    await page.locator('#tab-history').click();
     const cards = page.locator('#history-container .session-card');
     assert.equal(await cards.count(), 50, 'primera página: 50 tarjetas');
     assert.match(await page.locator('#history-more').textContent(), /Ver 50 más \(50 de 120\)/);

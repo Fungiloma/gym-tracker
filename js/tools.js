@@ -1,5 +1,6 @@
 // Pantallas de ajustes y de calculadora de discos. Solo render y parseo de formularios; el estado vive en app.js.
 import { h } from './views.js';
+import { icon } from './icons.js';
 import { THEMES, SETTINGS_LIMITS } from './data.js';
 import { formatRest } from './timers.js';
 import { kgToDisplay, inputToKg, lbToKg, unitLabel, getUnit, parseDecimal } from './units.js';
@@ -47,9 +48,9 @@ export function renderSettings(container, settings) {
           h('div', { class: 'setting-label' }, 'Descanso por defecto'),
           h('div', { class: 'setting-hint' }, 'Para ejercicios sin descanso propio, como los sustituidos. Los del plan mantienen el suyo.')),
         h('div', { class: 'rest-step', role: 'group', 'aria-label': 'Descanso por defecto' },
-          h('button', { class: 'tool-btn', 'aria-label': 'Restar 15 segundos', dataset: { action: 'step-setting', key: 'defaultRest', delta: '-15' } }, '−'),
+          h('button', { class: 'tool-btn', 'aria-label': 'Restar 15 segundos', dataset: { action: 'step-setting', key: 'defaultRest', delta: '-15' } }, icon('minus')),
           h('span', { class: 'rest-step-value', id: 'default-rest-value' }, rest > 0 ? '⏱ ' + formatRest(rest) : '⏱ sin descanso'),
-          h('button', { class: 'tool-btn', 'aria-label': 'Sumar 15 segundos', dataset: { action: 'step-setting', key: 'defaultRest', delta: '15' } }, '+'),
+          h('button', { class: 'tool-btn', 'aria-label': 'Sumar 15 segundos', dataset: { action: 'step-setting', key: 'defaultRest', delta: '15' } }, icon('plus')),
         )),
     ),
     h('section', { class: 'data-box mt-10' },
@@ -60,7 +61,7 @@ export function renderSettings(container, settings) {
         h('p', {}, 'Descarga: aviso tras 6 semanas seguidas entrenando, o si el 1RM estimado de un ejercicio queda por debajo del 95 % de su mejor valor reciente en las dos últimas sesiones.'),
         h('p', {}, 'Son reglas fijas y orientativas para organizar el entreno. No son asesoramiento médico ni un plan personalizado.')),
     ),
-    h('button', { class: 'btn btn-secondary mt-10', dataset: { action: 'open-plates' } }, '🧮 Calculadora de discos'),
+    h('button', { class: 'btn btn-secondary mt-10', dataset: { action: 'open-plates' } }, icon('calculator', 'icon-sm'), 'Calculadora de discos'),
   );
 }
 

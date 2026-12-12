@@ -18,20 +18,20 @@ En iOS (Safari, "Añadir a pantalla de inicio") debería funcionar, pero no se p
 
 **Descanso.** Una única barra fija abajo con ±15 s, pausa y saltar; el máximo es 60 min en todas partes (editor del plan, ajustes, ejercicio y barra). Cada ejercicio tiene su descanso, ajustable. Al terminar suena un pitido y vibra, según Ajustes. El descanso se calcula con la hora de inicio, así que se recupera al volver a la app tras el segundo plano.
 
-**Historial y análisis** (pantalla Historial, seis pestañas): Sesiones, Ejercicios (1RM estimado con Epley, mejores marcas y récords), Gráficas (volumen semanal en SVG), Músculos (series por grupo y semana), Calendario (con rachas semanales) y Cuerpo (peso corporal opcional). En Inicio sale un aviso al pasar del 70 % de la cuota estimada de localStorage (unos 5 millones de caracteres; es una estimación, el navegador no la expone). El historial muestra las sesiones de 50 en 50 ("Ver más"), la búsqueda espera 200 ms tras la última tecla y un récord de repeticiones exige una serie previa con el mismo peso. Hay búsqueda y filtro por rutina, y un resumen semanal copiable. Al terminar una sesión se copia un resumen de texto o se genera una imagen para compartir con el menú del sistema.
+**Historial y análisis** (pestaña Progreso, seis secciones): Sesiones, Ejercicios (1RM estimado con Epley, mejores marcas y récords), Gráficas (volumen semanal en SVG), Músculos (series por grupo y semana), Calendario (con rachas semanales) y Cuerpo (peso corporal opcional). En Inicio sale un aviso al pasar del 70 % de la cuota estimada de localStorage (unos 5 millones de caracteres; es una estimación, el navegador no la expone). El historial muestra las sesiones de 50 en 50 ("Ver más"), la búsqueda espera 200 ms tras la última tecla y un récord de repeticiones exige una serie previa con el mismo peso. Hay búsqueda y filtro por rutina, y un resumen semanal copiable. Al terminar una sesión se copia un resumen de texto o se genera una imagen para compartir con el menú del sistema.
 
 **Progresión.** Sugerencia de subir carga (2,5 kg o 5 lb) cuando en la última sesión de un ejercicio con rango de repeticiones (por ejemplo 8-10) se hicieron todas las series y todas llegaron al tope. Aviso de descarga tras 6 semanas seguidas entrenando, o si el 1RM estimado cae por debajo del 95 % del mejor reciente en las dos últimas sesiones. Aviso de grupos con menos de 6 series semanales. Son reglas fijas y orientativas, desactivables en Ajustes; no son asesoramiento médico ni un plan personalizado.
 
 **Ajustes.** Unidades kg o lb (los pesos se guardan siempre en kg), tema automático, oscuro o claro, sonido y vibración al acabar el descanso, descanso por defecto para ejercicios sin descanso propio y progresión activada o no. Incluye una calculadora de discos con barra y discos configurables.
 
-**Plan editable** (Rutinas y ejercicios). Crear, renombrar, duplicar, reordenar y archivar rutinas, editar ejercicios y series de cada rutina y mantener una biblioteca de ejercicios. Un ejercicio o rutina con historial no se borra: se archiva, para que el historial siga enlazado. Sin ediciones se usa el plan por defecto.
+**Plan editable** (pestaña Rutinas). Crear, renombrar, duplicar, reordenar y archivar rutinas, editar ejercicios y series de cada rutina y mantener una biblioteca de ejercicios. Un ejercicio o rutina con historial no se borra: se archiva, para que el historial siga enlazado. Sin ediciones se usa el plan por defecto.
 
 ## Copias de seguridad: historial y plan por separado
 
 Son dos ficheros distintos y **el export del historial no incluye el plan**.
 
-- **Historial** (Historial, "Copia de seguridad"): Descargar o Compartir JSON, Descargar CSV e Importar JSON. El JSON contiene sesiones, peso corporal y ajustes. Importar muestra una vista previa y fusiona por id: nunca sobrescribe lo local, solo añade lo nuevo. También lee el formato antiguo (v1) y rechaza ficheros de una versión más nueva.
-- **Plan** (Rutinas y ejercicios): Exportar plan e Importar plan. Importar **sustituye** rutinas y biblioteca, y conserva archivado lo que el historial necesita. Un fichero de historial se rechaza como plan y al revés.
+- **Historial** (pestaña Progreso, "Copia de seguridad"): Descargar o Compartir JSON, Descargar CSV e Importar JSON. El JSON contiene sesiones, peso corporal y ajustes. Importar muestra una vista previa y fusiona por id: nunca sobrescribe lo local, solo añade lo nuevo. También lee el formato antiguo (v1) y rechaza ficheros de una versión más nueva.
+- **Plan** (pestaña Rutinas): Exportar plan e Importar plan. Importar **sustituye** rutinas y biblioteca, y conserva archivado lo que el historial necesita. Un fichero de historial se rechaza como plan y al revés.
 
 Para cambiar de móvil o proteger los datos, exporta ambos. Desinstalar la app o borrar los datos del sitio elimina el `localStorage`.
 

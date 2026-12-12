@@ -13,6 +13,7 @@ import { registerServiceWorker, shortcutIndex, hasShortcutParam } from './pwa.js
 import { suggestOverload, deloadNotices } from './progress.js';
 import { renderSettings, renderPlates, renderPlateResult, readPlatesForm, defaultBarKg, defaultPlatesKg } from './tools.js';
 import { buildShareCard, renderShareCard, canvasToBlob } from './share.js';
+import { icon, hydrateIcons } from './icons.js';
 import {
   createTimer, toggleTimer as toggleTimerState, adjustTimer, remainingAt, formatElapsed,
   beep, vibrate, unlockAudio,
@@ -407,15 +408,26 @@ function saveFile(file) {
 }
 
 // ==================== NAVEGACIÓN ====================
-// History API: cada pantalla distinta de home es una entrada del historial, así el botón
-// atrás de Android vuelve a la pantalla anterior en vez de cerrar la app.
+// Cuatro pestañas raíz (barra inferior) y flujos a pantalla completa encima.
+// Pila del historial del navegador (depth en history.state):
+//   0: Hoy. Atrás desde aquí sale de la app.
+//   1: otra pestaña raíz, sobre Hoy. Cambiar entre pestañas sustituye esta entrada (replaceState), así la
+//      pila no crece y atrás desde cualquier pestaña vuelve a Hoy.
+//   n+1: flujos (sesión, resumen, editor, biblioteca, discos) apilados sobre la pestaña de la que salen;
+//      atrás vuelve a esa pestaña. En los flujos la barra se oculta y la cabecera lleva el botón atrás.
+const ROOTS = ['home', 'routines', 'history', 'settings'];
+const isRoot = name => ROOTS.includes(name);
+
 function showScreen(name) {
   const target = $(`screen-${name}`);
   if (!target) return;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   target.classList.add('active');
   currentScreen = name;
+  syncTabbar(name);
   if (name === 'home') {
+    const today = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('home-date').textContent = today.charAt(0).toUpperCase() + today.slice(1);
     renderHome($('sessions-list'), draft);
     renderHomeNotices();
   }
@@ -430,15 +442,28 @@ function showScreen(name) {
   syncWakeLock();
 }
 
+// La barra solo se ve en las pestañas raíz; la pestaña activa lleva aria-selected y es la única con tabindex 0.
+function syncTabbar(name) {
+  const root = isRoot(name);
+  $('tabbar').hidden = !root;
+  $('app').classList.toggle('with-tabbar', root);
+  document.querySelectorAll('#tabbar [role="tab"]').forEach(tab => {
+    const on = tab.dataset.screen === name;
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+  });
+}
+
 function depth() {
   return (history.state && Number.isInteger(history.state.depth)) ? history.state.depth : 0;
 }
 
-// mode: 'push' (nueva entrada), 'replace' (sustituye la actual) o 'none'.
+// mode: 'push' (nueva entrada), 'replace' (sustituye la actual) o 'none'. Una pestaña raíz con 'push'
+// no apila: va por goTab.
 function goScreen(name, mode = 'push') {
   if (!$(`screen-${name}`)) return;
-  if (name === 'home' && mode === 'push') {
-    goBack();
+  if (isRoot(name) && mode === 'push') {
+    goTab(name);
     return;
   }
   if (mode === 'push') history.pushState({ screen: name, depth: depth() + 1 }, '');
@@ -446,24 +471,65 @@ function goScreen(name, mode = 'push') {
   showScreen(name);
 }
 
-// Entre history.back() y su popstate el estado aún es el de antes: un segundo "atrás" rápido saldría de
+// Pestaña pendiente de mostrar cuando un salto atrás de varias entradas termine (ver onPopState).
+let pendingTab = null;
+
+function goTab(name) {
+  if (name === currentScreen) {
+    const content = $(`screen-${name}`).querySelector('.content');
+    if (content) content.scrollTop = 0;
+    return;
+  }
+  const d = depth();
+  if (name === 'home') {
+    if (d > 0) backBy(d);
+    else showScreen('home');
+    return;
+  }
+  if (d === 0) history.pushState({ screen: name, depth: 1 }, '');
+  else if (d === 1) history.replaceState({ screen: name, depth: 1 }, '');
+  else {
+    // Desde un flujo apilado: se vuelve a la entrada de la pestaña raíz y allí se sustituye.
+    pendingTab = name;
+    backBy(d - 1);
+    return;
+  }
+  showScreen(name);
+}
+
+// Entre history.go() y su popstate el estado aún es el de antes: un segundo "atrás" rápido saldría de
 // la app. Mientras vuelve, se ignoran los demás; el temporizador cubre un popstate que no llegue.
 let goingBack = false;
 let goingBackTimer = null;
 
+function backBy(n) {
+  if (goingBack) return;
+  goingBack = true;
+  clearTimeout(goingBackTimer);
+  goingBackTimer = setTimeout(() => { goingBack = false; pendingTab = null; }, 600);
+  history.go(-n);
+}
+
 function goBack() {
   if (goingBack) return;
-  if (depth() > 0) {
-    goingBack = true;
-    clearTimeout(goingBackTimer);
-    goingBackTimer = setTimeout(() => { goingBack = false; }, 600);
-    history.back();
-  } else goScreen('home', 'replace');
+  if (depth() > 0) backBy(1);
+  else goScreen('home', 'replace');
 }
 
 function onPopState(e) {
   goingBack = false;
   clearTimeout(goingBackTimer);
+  if (pendingTab) {
+    const tab = pendingTab;
+    pendingTab = null;
+    if (tab === 'home') {
+      history.replaceState({ screen: 'home', depth: 0 }, '');
+    } else {
+      history.replaceState({ screen: tab, depth: 1 }, '');
+    }
+    showScreen(tab);
+    return;
+  }
   let name = (e.state && e.state.screen) || 'home';
   if (name === 'routine' && !getPlanSession(editingRoutine)) name = 'routines';
   if ((name === 'session' && !draft) || (name === 'summary' && !summaryShown)) {
@@ -474,12 +540,28 @@ function onPopState(e) {
   showScreen(name);
 }
 
+// Flechas, Inicio y Fin mueven el foco entre pestañas y la activan (patrón tablist de WAI-ARIA).
+function onTabKey(e) {
+  const tabs = Array.from(document.querySelectorAll('#tabbar [role="tab"]'));
+  const i = tabs.indexOf(e.target);
+  if (i < 0) return;
+  let next = null;
+  if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+  else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+  else if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = tabs.length - 1;
+  if (next === null) return;
+  e.preventDefault();
+  tabs[next].focus();
+  goScreen(tabs[next].dataset.screen);
+}
+
 // ==================== SESIÓN ====================
 function startSession(planId) {
   const plan = getPlanSession(planId);
   if (!plan) return;
   if (!plan.exercises.length) {
-    toast('Esta rutina no tiene ejercicios. Añádelos en Rutinas y ejercicios.', 'error');
+    toast('Esta rutina no tiene ejercicios. Añádelos en la pestaña Rutinas.', 'error');
     return;
   }
   if (draft) {
@@ -891,12 +973,14 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ==================== SUMMARY ====================
+// Cambia el botón a "¡Copiado!" dos segundos y devuelve su contenido original (icono incluido).
 function flashCopied(btn) {
-  const original = btn.textContent;
-  btn.textContent = '✅ ¡Copiado!';
+  if (btn.classList.contains('copied')) return;
+  const original = Array.from(btn.childNodes);
+  btn.replaceChildren(icon('check', 'icon-sm'), '¡Copiado!');
   btn.classList.add('copied');
   setTimeout(() => {
-    btn.textContent = original;
+    btn.replaceChildren(...original);
     btn.classList.remove('copied');
   }, 2000);
 }
@@ -974,7 +1058,7 @@ function openHistory() {
   const sel = $('history-plan');
   const routines = planSessions({ archived: true });
   if (view.plan && !routines.some(p => p.id === view.plan)) view.plan = '';
-  sel.replaceChildren(h('option', { value: '' }, 'Todas las sesiones'), ...routines.map(p => h('option', { value: p.id }, p.name)));
+  sel.replaceChildren(h('option', { value: '' }, 'Todas las rutinas'), ...routines.map(p => h('option', { value: p.id }, p.name)));
   sel.value = view.plan;
   const date = $('body-date');
   if (!date.value) date.value = dayKey(Date.now());
@@ -1471,6 +1555,7 @@ function initEvents() {
     ACTIONS[el.dataset.action](el);
   });
   window.addEventListener('popstate', onPopState);
+  $('tabbar').addEventListener('keydown', onTabKey);
 
   $('import-file').addEventListener('change', e => readImportFile(e.target));
   $('plan-import-file').addEventListener('change', e => readPlanFile(e.target));
@@ -1626,6 +1711,7 @@ function init() {
   }
 
   $('share-json-btn').hidden = !canShareFiles();
+  hydrateIcons();
   initEvents();
   initServiceWorker();
 

@@ -72,7 +72,7 @@ try {
   const { days } = await page.evaluate(seed);
   await page.reload();
   await page.waitForSelector('.session-btn');
-  await page.locator('#screen-home [data-screen="history"]').click();
+  await page.locator('#tab-history').click();
   await page.waitForSelector('#screen-history.active');
 
   // 1. Pestañas y lista de sesiones con volumen; búsqueda y filtro.
@@ -185,14 +185,14 @@ try {
   assert.equal((await ls('gymtracker.data')).body.length, 2, 'sobrevive a la recarga');
 
   // 6. Export incluye el peso corporal.
-  await page.locator('#screen-home [data-screen="history"]').click();
+  await page.locator('#tab-history').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-action="export-json"]').click()]);
   const exported = JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(), 'utf8'));
   assert.equal(exported.schemaVersion, 2);
   assert.equal(exported.body.length, 2);
 
   // 7. Récord al guardar: 110 kg supera los 105 kg previos; aviso en el resumen y en el toast.
-  await page.locator('#screen-history [data-action="go-back"]').click();
+  await page.locator('#tab-home').click();
   await page.locator('.session-btn', { hasText: 'Pierna' }).click();
   await page.waitForSelector('#screen-session.active');
   const kg = page.locator('#screen-session .kg-input[data-field="weight"]').first();

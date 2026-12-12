@@ -1,6 +1,7 @@
 // Pantallas del editor del plan: rutinas, una rutina y la biblioteca de ejercicios.
 // Solo render: todo el texto entra con textContent (vía h). Los clics se declaran con data-action y los
 // cambios de campos con data-edit; los resuelve app.js.
+import { icon } from './icons.js';
 import { h } from './views.js';
 import { BADGE, MUSCLES } from './plan.js';
 import { EXERCISE_TYPES, PLAN_LIMITS, routinesUsing } from './routines.js';
@@ -48,11 +49,11 @@ export function renderRoutines(container, plan, ctx) {
           h('div', { class: 'editor-row-info' }, routineInfo(r)),
         ),
         h('div', { class: 'editor-row-tools' },
-          btn('routine-move', '↑', { id: r.id, dir: '-1' }, { label: `Subir ${r.name}`, disabled: i === 0 }),
-          btn('routine-move', '↓', { id: r.id, dir: '1' }, { label: `Bajar ${r.name}`, disabled: i === active.length - 1 }),
-          btn('routine-edit', '✏️ Editar', { id: r.id }, { label: `Editar ${r.name}` }),
-          btn('routine-duplicate', '⧉', { id: r.id }, { label: `Duplicar ${r.name}` }),
-          btn('routine-remove', ctx.used.routines.has(r.id) ? '🗄️' : '🗑', { id: r.id }, {
+          btn('routine-move', icon('arrowUp'), { id: r.id, dir: '-1' }, { label: `Subir ${r.name}`, disabled: i === 0 }),
+          btn('routine-move', icon('arrowDown'), { id: r.id, dir: '1' }, { label: `Bajar ${r.name}`, disabled: i === active.length - 1 }),
+          btn('routine-edit', [icon('edit', 'icon-sm'), h('span', { class: 'btn-label' }, 'Editar')], { id: r.id }, { label: `Editar ${r.name}` }),
+          btn('routine-duplicate', icon('copy'), { id: r.id }, { label: `Duplicar ${r.name}` }),
+          btn('routine-remove', icon(ctx.used.routines.has(r.id) ? 'archive' : 'trash'), { id: r.id }, {
             label: ctx.used.routines.has(r.id) ? `Archivar ${r.name}` : `Borrar ${r.name}`,
           }),
         ),
@@ -60,7 +61,7 @@ export function renderRoutines(container, plan, ctx) {
       h('div', { class: 'editor-new' },
         h('input', {
           type: 'text', id: 'new-routine-name', class: 'text-input', maxlength: String(PLAN_LIMITS.name),
-          placeholder: 'Nombre de la nueva rutina', autocomplete: 'off', 'aria-label': 'Nombre de la nueva rutina',
+          placeholder: 'Nueva rutina', autocomplete: 'off', 'aria-label': 'Nombre de la nueva rutina',
         }),
         h('button', { class: 'btn btn-primary', dataset: { action: 'routine-create' } }, '+ Crear rutina'),
       ),
@@ -78,7 +79,7 @@ export function renderRoutines(container, plan, ctx) {
     h('section', { class: 'data-box mt-10' },
       h('div', { class: 'data-box-title' }, 'Biblioteca de ejercicios'),
       h('div', { class: 'data-box-text' }, `${exercises} ejercicios activos. Nombre, tipo y músculos; el historial se enlaza por id, así que renombrar no lo rompe.`),
-      h('button', { class: 'btn btn-secondary mt-10', dataset: { action: 'go-screen', screen: 'library' } }, '📚 Abrir biblioteca'),
+      h('button', { class: 'btn btn-secondary mt-10', dataset: { action: 'go-screen', screen: 'library' } }, icon('book', 'icon-sm'), 'Abrir biblioteca'),
     ),
     h('section', { class: 'data-box mt-10' },
       h('div', { class: 'data-box-title' }, 'Plan en JSON'),
@@ -138,7 +139,7 @@ function seriesRow(s, exIdx, k, count) {
     textInput(s.reps, PLAN_LIMITS.reps, `Repeticiones, serie ${k + 1}`, 'series-reps', at, { placeholder: '8-10' }),
     textInput(s.rest, 4, `Descanso en segundos, serie ${k + 1}`, 'series-rest', at, { inputmode: 'numeric', class: 'editor-rest' }),
     h('label', { class: 'editor-drop' }, drop, h('span', {}, 'drop')),
-    btn('routine-series-remove', '✕', at, { label: `Quitar serie ${k + 1}`, disabled: count <= 1 }),
+    btn('routine-series-remove', icon('close'), at, { label: `Quitar serie ${k + 1}`, disabled: count <= 1 }),
   );
 }
 
@@ -197,7 +198,7 @@ export function renderRoutineEditor(container, plan, routineId) {
           options.map(e => h('option', { value: e.id }, e.name))),
         h('button', { class: 'btn btn-primary', dataset: { action: 'routine-ex-add' } }, '+ Añadir'),
       ) : h('div', { class: 'data-box-text' }, 'Todos los ejercicios de la biblioteca ya están en la rutina.'),
-      h('button', { class: 'btn btn-secondary mt-10', dataset: { action: 'go-screen', screen: 'library' } }, '📚 Crear o editar ejercicios'),
+      h('button', { class: 'btn btn-secondary mt-10', dataset: { action: 'go-screen', screen: 'library' } }, icon('book', 'icon-sm'), 'Crear o editar ejercicios'),
     ),
   );
 }
@@ -266,8 +267,8 @@ function libraryRow(plan, e, ctx) {
       h('div', { class: 'editor-row-info' }, `${BADGE[e.type].label} · ${muscleText(e.muscles)}` + (users.length ? ` · en ${users.length} rutina${users.length > 1 ? 's' : ''}` : '')),
     ),
     h('div', { class: 'editor-row-tools' },
-      btn('exercise-toggle', open ? 'Cerrar' : '✏️ Editar', { id: e.id }, { label: `${open ? 'Cerrar' : 'Editar'} ${e.name}` }),
-      btn('exercise-remove', used ? '🗄️' : '🗑', { id: e.id }, { label: used ? `Archivar ${e.name}` : `Borrar ${e.name}` }),
+      btn('exercise-toggle', open ? 'Cerrar' : [icon('edit', 'icon-sm'), 'Editar'], { id: e.id }, { label: `${open ? 'Cerrar' : 'Editar'} ${e.name}` }),
+      btn('exercise-remove', icon(used ? 'archive' : 'trash'), { id: e.id }, { label: used ? `Archivar ${e.name}` : `Borrar ${e.name}` }),
     ),
     open ? h('div', { class: 'editor-head editor-row-edit' },
       field('Nombre', textInput(e.name, PLAN_LIMITS.name, `Nombre de ${e.name}`, 'exercise-name', { id: e.id })),

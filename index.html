@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#6366f1">
+  <meta name="theme-color" content="#0D0D0D">
   <meta name="description" content="Gym Tracker - Tu plan personalizado de entrenamiento">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -20,33 +20,18 @@
     <!-- Aviso fijo de recuperación (datos o borrador que la app no pudo usar) -->
     <div id="recovery-banner" class="recovery-banner" role="alert" hidden></div>
 
-    <!-- HOME SCREEN -->
-    <div class="screen active" id="screen-home">
-      <header>
-        <h1>Gym Tracker</h1>
+    <!-- HOY (pestaña raíz) -->
+    <div class="screen active" id="screen-home" role="tabpanel" aria-labelledby="tab-home">
+      <header class="header-large">
+        <h1>Hoy</h1>
+        <div class="header-subtitle" id="home-date"></div>
       </header>
-      <div class="content no-header">
-        <div class="home-header">
-          <div class="home-emoji">🏋️</div>
-          <div class="home-title">Gym Tracker</div>
-          <div class="home-subtitle">Tu plan personalizado</div>
-        </div>
-
+      <div class="content">
         <div id="home-notices"></div>
         <div id="sessions-list"></div>
 
-        <button class="btn btn-secondary mt-20 mb-16" data-action="go-screen" data-screen="history">
-          📊 Ver historial
-        </button>
-        <button class="btn btn-secondary mb-16" data-action="go-screen" data-screen="routines">
-          🗂️ Rutinas y ejercicios
-        </button>
-        <button class="btn btn-secondary mb-16" data-action="go-screen" data-screen="settings">
-          ⚙️ Ajustes
-        </button>
-
-        <div class="info-box">
-          💬 Al terminar cada sesión, copia el resumen y pégalo en el chat.<br/>Yo lo guardaré y haré el análisis semanal cuando quieras.
+        <div class="info-box" data-icon="info">
+          <span>Al terminar cada sesión, copia el resumen y pégalo en el chat. Yo lo guardaré y haré el análisis semanal cuando quieras.</span>
         </div>
       </div>
     </div>
@@ -54,7 +39,7 @@
     <!-- SESSION SCREEN -->
     <div class="screen" id="screen-session">
       <header>
-        <button class="btn btn-back" data-action="go-back">← Volver</button>
+        <button class="btn btn-back" data-action="go-back" aria-label="Volver" data-icon="back"></button>
         <div class="session-header-main">
           <div id="session-header-title" class="session-header-title"></div>
           <div id="session-header-count" class="session-header-count"></div>
@@ -66,8 +51,8 @@
       </header>
       <div class="content" id="exercises-container"></div>
       <div class="session-footer">
-        <button class="btn btn-primary" data-action="complete-session">✅ Guardar sesión y ver feedback</button>
-        <button class="btn btn-ghost mt-10" data-action="discard-session">Descartar sesión</button>
+        <button class="btn btn-ghost" data-action="discard-session">Descartar sesión</button>
+        <button class="btn btn-primary" data-action="complete-session" data-icon="check">Guardar sesión</button>
       </div>
       <div class="rest-bar" id="rest-bar" role="timer" aria-label="Descanso" hidden>
         <svg class="timer-circle" viewBox="0 0 18 18" aria-hidden="true">
@@ -80,62 +65,55 @@
         </div>
         <button class="rest-btn" data-action="rest-adjust" data-delta="-15" aria-label="Restar 15 segundos">−15</button>
         <button class="rest-btn" data-action="rest-adjust" data-delta="15" aria-label="Sumar 15 segundos">+15</button>
-        <button class="rest-btn" id="rest-toggle" data-action="rest-toggle" aria-label="Pausar descanso">⏸</button>
-        <button class="rest-btn" data-action="rest-skip" aria-label="Saltar descanso">✕</button>
+        <button class="rest-btn" id="rest-toggle" data-action="rest-toggle" aria-label="Pausar descanso" data-state="running"></button>
+        <button class="rest-btn" data-action="rest-skip" aria-label="Saltar descanso" data-icon="skip"></button>
       </div>
     </div>
 
     <!-- SUMMARY SCREEN -->
     <div class="screen" id="screen-summary">
       <header>
-        <button class="btn btn-back" data-action="go-back">← Volver</button>
+        <button class="btn btn-back" data-action="go-back" aria-label="Volver" data-icon="back"></button>
         <h1>Sesión completada</h1>
       </header>
       <div class="content">
         <div class="modal-header mb-20">
-          <div class="modal-emoji">🏆</div>
+          <div class="modal-emoji" data-icon="trophy"></div>
           <div class="modal-title">¡Sesión completada!</div>
           <div class="modal-subtitle" id="summary-session-name"></div>
         </div>
 
         <div class="summary-box">
-          <div class="summary-label">📋 Copia esto y pégalo en el chat:</div>
+          <div class="summary-label">Copia esto y pégalo en el chat:</div>
           <pre id="summary-text" class="summary-text"></pre>
         </div>
 
         <div class="records-box" id="summary-records" role="status" hidden></div>
 
-        <button class="btn btn-primary mt-16" data-action="copy-summary" id="copy-btn">
-          📋 Copiar para pegar en el chat
-        </button>
+        <button class="btn btn-primary mt-16" data-action="copy-summary" id="copy-btn" data-icon="copy">Copiar para pegar en el chat</button>
 
-        <button class="btn btn-secondary mt-10" data-action="share-card" id="share-card-btn">
-          🖼️ Compartir imagen
-        </button>
+        <button class="btn btn-secondary mt-10" data-action="share-card" id="share-card-btn" data-icon="image">Compartir imagen</button>
         <div class="share-preview" id="share-preview" hidden></div>
 
-        <button class="btn btn-secondary mt-10" data-action="go-screen" data-screen="history">
-          📊 Ver historial
-        </button>
+        <button class="btn btn-secondary mt-10" data-action="go-screen" data-screen="history" data-icon="progress">Ver progreso</button>
       </div>
     </div>
 
-    <!-- HISTORY SCREEN -->
-    <div class="screen" id="screen-history">
-      <header>
-        <button class="btn btn-back" data-action="go-back">← Volver</button>
-        <h1>Historial</h1>
+    <!-- PROGRESO (pestaña raíz; pantalla "history") -->
+    <div class="screen" id="screen-history" role="tabpanel" aria-labelledby="tab-history">
+      <header class="header-large">
+        <h1>Progreso</h1>
       </header>
       <div class="content">
         <div class="tabs" role="tablist" aria-label="Secciones del historial" id="history-tabs"></div>
 
         <div class="filter-row" id="history-filters">
-          <input type="search" id="history-search" class="text-input" placeholder="Buscar sesión o ejercicio" aria-label="Buscar" autocomplete="off" maxlength="60">
+          <input type="search" id="history-search" class="text-input" placeholder="Buscar" aria-label="Buscar sesión o ejercicio" autocomplete="off" maxlength="60">
           <select id="history-plan" class="text-input" aria-label="Filtrar por sesión del plan"></select>
         </div>
 
         <form class="body-form" id="body-form" hidden novalidate>
-          <div class="data-box-title">⚖️ Apuntar peso y medidas</div>
+          <div class="data-box-title">Apuntar peso y medidas</div>
           <div class="body-grid">
             <label class="field"><span>Fecha</span><input type="date" id="body-date" class="text-input" required></label>
             <label class="field"><span id="body-weight-label">Peso (kg)</span><input type="text" inputmode="decimal" id="body-weight" class="text-input" data-key="weight" autocomplete="off" maxlength="6"></label>
@@ -151,7 +129,7 @@
         <div id="history-container"></div>
 
         <section class="data-box" aria-labelledby="data-box-title">
-          <div class="data-box-title" id="data-box-title">💾 Copia de seguridad</div>
+          <div class="data-box-title" id="data-box-title" data-icon="save">Copia de seguridad</div>
           <div class="data-box-text">Los datos solo están en este móvil. Exporta de vez en cuando.</div>
           <div class="data-actions">
             <button class="btn btn-secondary" data-action="export-json">Descargar JSON</button>
@@ -165,20 +143,18 @@
       </div>
     </div>
 
-    <!-- SETTINGS SCREEN -->
-    <div class="screen" id="screen-settings">
-      <header>
-        <button class="btn btn-back" data-action="go-back">← Volver</button>
+    <!-- AJUSTES (pestaña raíz) -->
+    <div class="screen" id="screen-settings" role="tabpanel" aria-labelledby="tab-settings">
+      <header class="header-large">
         <h1>Ajustes</h1>
       </header>
       <div class="content" id="settings-container"></div>
     </div>
 
-    <!-- ROUTINES SCREEN -->
-    <div class="screen" id="screen-routines">
-      <header>
-        <button class="btn btn-back" data-action="go-back">← Volver</button>
-        <h1>Rutinas y ejercicios</h1>
+    <!-- RUTINAS (pestaña raíz) -->
+    <div class="screen" id="screen-routines" role="tabpanel" aria-labelledby="tab-routines">
+      <header class="header-large">
+        <h1>Rutinas</h1>
       </header>
       <div class="content" id="routines-container"></div>
       <input type="file" id="plan-import-file" accept="application/json,.json" hidden>
@@ -187,7 +163,7 @@
     <!-- ROUTINE EDITOR SCREEN -->
     <div class="screen" id="screen-routine">
       <header>
-        <button class="btn btn-back" data-action="go-back">← Volver</button>
+        <button class="btn btn-back" data-action="go-back" aria-label="Volver" data-icon="back"></button>
         <h1 id="routine-title">Editar rutina</h1>
       </header>
       <div class="content" id="routine-container"></div>
@@ -196,7 +172,7 @@
     <!-- LIBRARY SCREEN -->
     <div class="screen" id="screen-library">
       <header>
-        <button class="btn btn-back" data-action="go-back">← Volver</button>
+        <button class="btn btn-back" data-action="go-back" aria-label="Volver" data-icon="back"></button>
         <h1>Biblioteca</h1>
       </header>
       <div class="content" id="library-container"></div>
@@ -205,11 +181,21 @@
     <!-- PLATES SCREEN -->
     <div class="screen" id="screen-plates">
       <header>
-        <button class="btn btn-back" data-action="go-back">← Volver</button>
+        <button class="btn btn-back" data-action="go-back" aria-label="Volver" data-icon="back"></button>
         <h1>Calculadora de discos</h1>
       </header>
       <div class="content" id="plates-container"></div>
     </div>
+
+    <!-- Barra de pestañas: solo en las pantallas raíz (Hoy, Rutinas, Progreso, Ajustes) -->
+    <nav class="tabbar" id="tabbar" aria-label="Secciones">
+      <div class="tabbar-list" role="tablist" aria-label="Secciones principales">
+        <button type="button" class="tab-item" id="tab-home" role="tab" aria-selected="true" aria-controls="screen-home" data-action="go-screen" data-screen="home" data-icon="today">Hoy</button>
+        <button type="button" class="tab-item" id="tab-routines" role="tab" aria-selected="false" aria-controls="screen-routines" tabindex="-1" data-action="go-screen" data-screen="routines" data-icon="routines">Rutinas</button>
+        <button type="button" class="tab-item" id="tab-history" role="tab" aria-selected="false" aria-controls="screen-history" tabindex="-1" data-action="go-screen" data-screen="history" data-icon="progress">Progreso</button>
+        <button type="button" class="tab-item" id="tab-settings" role="tab" aria-selected="false" aria-controls="screen-settings" tabindex="-1" data-action="go-screen" data-screen="settings" data-icon="settings">Ajustes</button>
+      </div>
+    </nav>
   </div>
 
   <div id="update-banner" class="update-banner" role="status" hidden>
